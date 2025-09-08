@@ -5,7 +5,9 @@
   	* [1️⃣ Les requêtes guild](#-Les-requetes-guild)
   	* [2️⃣ Les requêtes player](#-Les-requetes-player)
   * [💡 Exemple](#-Exemple)
-
+  * [Exemple en java](#-Exemple-en-java)
+  	*[Récupération d'un playerId d'une guilde (#-Recuperer-les-playerId-dune-guilde)
+	*[Récupération d'un pseudo d'un joueur via l'Id](#-Recuperer-le-pseudo-name-dun-joueur)
 
 # **🔥 SWGOH Comlink Java Client**
 
@@ -112,7 +114,7 @@ Voici un type de réponse pour une commande /player :
 
 # Exemple en java
 
-## Récupérer les playerId d’une guilde
+## Recuperer les playerId d’une guilde
 
 ```java
 JSONObject payloadGuild = new JSONObject().put("guildId", idGuilde);
@@ -135,7 +137,7 @@ for (int i = 0; i < membres.length(); i++) {
 }
 ```
 
-## Récupérer le pseudo (name) d’un joueur
+## Recuperer le pseudo (name) d’un joueur
 
 ```java
 JSONObject payloadPlayer = new JSONObject().put("playerId", playerId);
