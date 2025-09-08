@@ -110,4 +110,46 @@ Voici un type de réponse pour une commande /player :
 }
 ```
 
+# Exemple en java
 
+## Récupérer les playerId d’une guilde
+
+```java
+JSONObject payloadGuild = new JSONObject().put("guildId", idGuilde);
+JSONObject bodyGuild = new JSONObject().put("payload", payloadGuild);
+
+HttpRequest requeteGuild = HttpRequest.newBuilder()
+        .uri(URI.create("http://localhost:3000/guild"))
+        .header("Content-Type", "application/json")
+        .POST(HttpRequest.BodyPublishers.ofString(bodyGuild.toString()))
+        .build();
+
+HttpResponse<String> reponseGuild = client.send(requeteGuild, HttpResponse.BodyHandlers.ofString());
+JSONArray membres = new JSONObject(reponseGuild.body())
+        .getJSONObject("guild")
+        .getJSONArray("member");
+
+for (int i = 0; i < membres.length(); i++) {
+    String playerId = membres.getJSONObject(i).getString("playerId");
+    System.out.println(playerId);
+}
+```
+
+## Récupérer le pseudo (name) d’un joueur
+
+```java
+JSONObject payloadPlayer = new JSONObject().put("playerId", playerId);
+JSONObject bodyPlayer = new JSONObject().put("payload", payloadPlayer).put("enums", false);
+
+HttpRequest requetePlayer = HttpRequest.newBuilder()
+        .uri(URI.create("http://localhost:3000/player"))
+        .header("Content-Type", "application/json")
+        .POST(HttpRequest.BodyPublishers.ofString(bodyPlayer.toString()))
+        .build();
+
+HttpResponse<String> reponsePlayer = client.send(requetePlayer, HttpResponse.BodyHandlers.ofString());
+JSONObject jsonPlayer = new JSONObject(reponsePlayer.body());
+
+String pseudo = jsonPlayer.optString("name", "(inconnu)");
+System.out.println("Pseudo du joueur : " + pseudo);
+```
