@@ -1,9 +1,9 @@
 # **Sommaire**
+
   * [⚙️ Installation et lancement du serveur API](#️-installation-et-lancement-du-serveur-api)
   * [🧪 Tester l’API avec Postman](#️-tester-lapi-avec-postman)
     * [1️⃣ Les requêtes guild](#1-les-requetes-guild)
     * [2️⃣ Les requêtes player](#2-les-requetes-player)
-  * [✅ Exemple de réponse `/player`](#-exemple-de-réponse-player)
   * [💡 Exemple](#-exemple)
 
 
@@ -24,8 +24,8 @@ swgoh-comlink-3.2.0.exe --name APIswgoh --port 3000
 
 ## 🧪 Tester l’API avec Postman
 
-Pour pouvoir effectuer les requêtes via POSTMAN, il va falloir parametre l'URL, le header et le body en JSON. 
-Ici, nous avons 2 exemple : 
+Pour pouvoir effectuer les requêtes via POSTMAN, il va falloir configurer l'URL, le header et le body en JSON. 
+Ici, nous avons 2 exemples: 
 * [La guilde](#1-Les-requetes-guild)
 * [Les joueurs](#2-Les-requetes-player)
 
