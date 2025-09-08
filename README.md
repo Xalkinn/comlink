@@ -18,7 +18,8 @@ L’objectif est de récupérer des informations sur les joueurs, guildes et com
 
 ## **⚙️ Installation et lancement du serveur API**
 
-Téléchargez `swgoh-comlink-3.2.0.exe` et lancez le serveur avec la ligne suivante :  
+Téléchargez `swgoh-comlink-3.2.0.exe` disponible [ici](https://github.com/swgoh-utils/swgoh-comlink/releases). 
+Une fois le serveur télécharger, lancez le serveur avec la ligne suivante : 
 
 ```bash 
 swgoh-comlink-3.2.0.exe --name APIswgoh --port 3000
