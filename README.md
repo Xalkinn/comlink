@@ -6,8 +6,8 @@
   	* [2️⃣ Les requêtes player](#-Les-requetes-player)
   * [💡 Exemple](#-Exemple)
   * [Exemple en java](#-Exemple-en-java)
-  	* [Récupération d'un playerId d'une guilde] (#-Recuperer-les-playerId-dune-guilde)
-  	* [Récupération d'un pseudo d'un joueur via l'Id](#-Recuperer-le-pseudo-name-dun-joueur)
+  	* [Récupération d'un playerId d'une guilde](#-recuperer-les-playerid-dune-guilde)
+  	* [Récupération d'un pseudo d'un joueur via l'Id](#-recuperer-le-pseudo-name-dun-joueur)
 
 # **🔥 SWGOH Comlink Java Client**
 
