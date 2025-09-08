@@ -20,20 +20,20 @@ Ici, nous avons 2 exemple :
 * [La guilde](###1-Les-requetes-de-type-guild)
 * [Les joueurs](###2-Les-requetes-de-type-player)
 
-### 🎓​ 1. Les requetes de type guild
+### 1 Les requetes de type guild
 
-#### 1. URL : 
+#### a. URL : 
 
 ```bash
 POST http://localhost:3000/guild
 ```
 
-#### 2. Headers : 
+#### b. Headers : 
 ```bash
 Content-Type: application/json
 ```
 
-#### 3. Body (JSON) :
+#### c. Body (JSON) :
 ```
 {
   "payload": {
@@ -42,19 +42,19 @@ Content-Type: application/json
 }
 ```
 
-### 🔫​ 2. Les requetes de type player
+### 2 Les requetes de type player
 
-#### 1. URL : 
+#### a. URL : 
 ```bash
 POST http://localhost:3000/player
 ```
 
-#### 2. Headers : 
+#### b. Headers : 
 ```bash
 Content-Type: application/json
 ```
 
-#### 3. Body (JSON) :
+#### c. Body (JSON) :
 ```
 {
   "payload": {
