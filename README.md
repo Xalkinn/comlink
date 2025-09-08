@@ -1,6 +1,4 @@
 # **Sommaire**
-
-* 🔥 SWGOH Comlink Java Client](#-swgoh-comlink-java-client)
   * [⚙️ Installation et lancement du serveur API](#️-installation-et-lancement-du-serveur-api)
   * [🧪 Tester l’API avec Postman](#️-tester-lapi-avec-postman)
     * [1️⃣ Les requêtes guild](#1-les-requetes-guild)
@@ -31,7 +29,7 @@ Ici, nous avons 2 exemple :
 * [La guilde](#1-Les-requetes-guild)
 * [Les joueurs](#2-Les-requetes-player)
 
-### 1 Les requetes guild
+### * Les requetes guild
 
 #### a. URL : 
 
@@ -53,7 +51,7 @@ Content-Type: application/json
 }
 ```
 
-### 2 Les requetes player
+### * Les requetes player
 
 #### a. URL : 
 ```http
