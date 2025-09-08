@@ -17,36 +17,46 @@ swgoh-comlink-3.2.0.exe --name APIswgoh --port 3000
 
 ### Requête /guild
 
-URL : POST http://localhost:3000/guild
+#### URL : 
+```POST http://localhost:3000/guild
+```
 
-Headers : 
-```Content-Type: application/json```
+#### Headers : 
+```Content-Type: application/json
+```
 
 Body (JSON) :
-
+```
 {
   "payload": {
     "guildId": "TON_GUILD_ID"
   }
 }
+```
 
 ### Requête /player
 
-URL : POST http://localhost:3000/player
+#### URL : 
+```POST http://localhost:3000/player
+```
 
-Headers : Content-Type: application/json
+#### Headers : 
+```Content-Type: application/json
+```
 
-Body (JSON) :
+#### Body (JSON) :
+```
 {
   "payload": {
     "playerId": "fQN_PbPgT5-FTTRzzK0nvQ"
   },
   "enums": false
 }
+```
 
 La réponse contient toutes les informations du joueur :
 
-*name (pseudo)
-*rosterUnit (liste des persos)
-*skill (niveau des compétences)
-*guildName, allyCode, etc...
+* name (pseudo)
+* rosterUnit (liste des persos)
+* skill (niveau des compétences)
+* guildName, allyCode, etc...
