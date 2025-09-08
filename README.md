@@ -17,17 +17,17 @@ swgoh-comlink-3.2.0.exe --name APIswgoh --port 3000
 
 ### 🎓​ 1. Les requêtes de type /guild
 
-#### 1. URL : 
+          #### 1. URL : 
 ```bash
 POST http://localhost:3000/guild
 ```
 
-#### 2. Headers : 
+          #### 2. Headers : 
 ```bash
 Content-Type: application/json
 ```
 
-#### 3. Body (JSON) :
+          #### 3. Body (JSON) :
 ```
 {
   "payload": {
