@@ -1,10 +1,10 @@
 # **Sommaire**
 
-  * [⚙️ Installation et lancement du serveur API](#️-installation-et-lancement-du-serveur-api)
-  * [🧪 Tester l’API avec Postman](#️-tester-lapi-avec-postman)
-    * [1️⃣ Les requêtes guild](#-les-requetes-guild)
-    * [2️⃣ Les requêtes player](#-les-requetes-player)
-  * [💡 Exemple](#-exemple)
+  * [⚙️ Installation et lancement du serveur API](#️-Installation-et-lancement-du-serveur-api)
+  * [🧪 Tester l’API avec Postman](#️-Tester-lapi-avec-postman)
+    * [1️⃣ Les requêtes guild](#-Les-requetes-guild)
+    * [2️⃣ Les requêtes player](#-Les-requetes-player)
+  * [💡 Exemple](#-Exemple)
 
 
 # **🔥 SWGOH Comlink Java Client**
