@@ -1,11 +1,11 @@
-# 🔥 SWGOH Comlink Java Client
+# **🔥 SWGOH Comlink Java Client**
 
 Projet Java permettant d’interagir avec l’API **swgoh-comlink** en local.  
 L’objectif est de récupérer des informations sur les joueurs, guildes et compétences spécifiques (par ex. Boss Nass, Greatmothers).
 
 ---
 
-## ⚙️ Installation et lancement du serveur API
+## **⚙️ Installation et lancement du serveur API**
 
 Téléchargez `swgoh-comlink-3.2.0.exe` et lancez le serveur avec la ligne suivante :  
 
@@ -13,19 +13,21 @@ Téléchargez `swgoh-comlink-3.2.0.exe` et lancez le serveur avec la ligne suiva
 swgoh-comlink-3.2.0.exe --name APIswgoh --port 3000
 ```
 
-## 🧪 Tester l’API avec Postman
+## **🧪 Tester l’API avec Postman**
 
 ### Requête /guild
 
-#### URL : 
-```POST http://localhost:3000/guild
+#### **URL : **
+```bash
+POST http://localhost:3000/guild
 ```
 
-#### Headers : 
-```Content-Type: application/json
+#### **Headers : **
+```bash
+Content-Type: application/json
 ```
 
-Body (JSON) :
+#### **Body (JSON) :**
 ```
 {
   "payload": {
@@ -34,17 +36,19 @@ Body (JSON) :
 }
 ```
 
-### Requête /player
+### **Requête /player**
 
-#### URL : 
-```POST http://localhost:3000/player
+####** URL : **
+```bash
+POST http://localhost:3000/player
 ```
 
-#### Headers : 
-```Content-Type: application/json
+#### **Headers : **
+```bash
+Content-Type: application/json
 ```
 
-#### Body (JSON) :
+#### **Body (JSON) :**
 ```
 {
   "payload": {
@@ -54,7 +58,7 @@ Body (JSON) :
 }
 ```
 
-La réponse contient toutes les informations du joueur :
+**La réponse contient toutes les informations du joueur :**
 
 * name (pseudo)
 * rosterUnit (liste des persos)
