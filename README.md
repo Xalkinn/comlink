@@ -2,8 +2,8 @@
 
   * [⚙️ Installation et lancement du serveur API](#️-Installation-et-lancement-du-serveur-api)
   * [🧪 Tester l’API avec Postman](#️-Tester-lapi-avec-postman)
-    * [1️⃣ Les requêtes guild](#-Les-requetes-guild)
-    * [2️⃣ Les requêtes player](#-Les-requetes-player)
+  	* [1️⃣ Les requêtes guild](#-Les-requetes-guild)
+  	* [2️⃣ Les requêtes player](#-Les-requetes-player)
   * [💡 Exemple](#-Exemple)
 
 
