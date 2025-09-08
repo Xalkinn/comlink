@@ -15,19 +15,23 @@ swgoh-comlink-3.2.0.exe --name APIswgoh --port 3000
 
 ## 🧪 Tester l’API avec Postman
 
+Pour pouvoir effectuer les requêtes via POSTMAN, il va falloir parametre l'URL, le header et le body en JSON. 
+Voici des exemples pour les commandes <a name="🎓​ 1. Les requêtes de type /guild">GUILD</a> et PLAYER
+
 ### 🎓​ 1. Les requêtes de type /guild
 
-          #### 1. URL : 
+#### 1. URL : 
+
 ```bash
 POST http://localhost:3000/guild
 ```
 
-          #### 2. Headers : 
+#### 2. Headers : 
 ```bash
 Content-Type: application/json
 ```
 
-          #### 3. Body (JSON) :
+#### 3. Body (JSON) :
 ```
 {
   "payload": {
