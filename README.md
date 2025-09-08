@@ -114,7 +114,7 @@ Voici un type de réponse pour une commande /player :
 
 # Exemple en java
 
-## Recuperer les playerId d’une guilde
+# Recuperer les playerId d’une guilde
 
 ```java
 JSONObject payloadGuild = new JSONObject().put("guildId", idGuilde);
@@ -137,7 +137,7 @@ for (int i = 0; i < membres.length(); i++) {
 }
 ```
 
-## Recuperer le pseudo (name) d’un joueur
+# Recuperer le pseudo (name) d’un joueur
 
 ```java
 JSONObject payloadPlayer = new JSONObject().put("playerId", playerId);
