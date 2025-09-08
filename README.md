@@ -29,7 +29,7 @@ Ici, nous avons 2 exemples:
 * [La guilde](#-Les-requetes-guild)
 * [Les joueurs](#-Les-requetes-player)
 
-### * Les requetes guild
+### Les requetes guild
 
 #### a. URL : 
 
@@ -51,7 +51,7 @@ Content-Type: application/json
 }
 ```
 
-### * Les requetes player
+### Les requetes player
 
 #### a. URL : 
 ```http
