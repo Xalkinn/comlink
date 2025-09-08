@@ -9,7 +9,9 @@ L’objectif est de récupérer des informations sur les joueurs, guildes et com
 
 Téléchargez `swgoh-comlink-3.2.0.exe` et lancez le serveur avec la ligne suivante :  
 
-`swgoh-comlink-3.2.0.exe --name APIswgoh --port 3000`
+```bash 
+swgoh-comlink-3.2.0.exe --name APIswgoh --port 3000
+```
 
 ## 🧪 Tester l’API avec Postman
 
@@ -17,14 +19,16 @@ Téléchargez `swgoh-comlink-3.2.0.exe` et lancez le serveur avec la ligne suiva
 
 URL : POST http://localhost:3000/guild
 
-Headers : Content-Type: application/json
+Headers : 
+```Content-Type: application/json```
 
 Body (JSON) :
+```
 {
   "payload": {
     "guildId": "TON_GUILD_ID"
   }
-}
+}```
 
 ### Requête /player
 
