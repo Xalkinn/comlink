@@ -15,19 +15,19 @@ swgoh-comlink-3.2.0.exe --name APIswgoh --port 3000
 
 ## 🧪 Tester l’API avec Postman
 
-### * Requête /guild
+### 1. Requête /guild
 
-#### URL : 
+#### 1. URL : 
 ```bash
 POST http://localhost:3000/guild
 ```
 
-#### Headers : 
+#### 2. Headers : 
 ```bash
 Content-Type: application/json
 ```
 
-#### Body (JSON) :
+#### 3. Body (JSON) :
 ```
 {
   "payload": {
@@ -36,19 +36,19 @@ Content-Type: application/json
 }
 ```
 
-### * Requête /player
+### 2. Requête /player
 
-#### URL : 
+#### 1. URL : 
 ```bash
 POST http://localhost:3000/player
 ```
 
-#### Headers : 
+#### 2. Headers : 
 ```bash
 Content-Type: application/json
 ```
 
-#### Body (JSON) :
+#### 3. Body (JSON) :
 ```
 {
   "payload": {
