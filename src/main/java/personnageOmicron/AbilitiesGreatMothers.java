@@ -1,0 +1,116 @@
+package personnageOmicron;
+
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.util.concurrent.*;
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+public class AbilitiesGreatMothers {
+    public static void main(String[] args) {
+        String idGuilde = "PzZXMmXISCG8tP9Blinblw"; // ⚡ Remplacer par ton vrai guildId
+        String urlGuild = "http://localhost:3000/guild";
+        String urlPlayer = "http://localhost:3000/player";
+
+        try {
+            HttpClient client = HttpClient.newHttpClient();
+
+            // ---- Étape 1 : récupérer les membres de la guilde ----
+            JSONObject payloadGuild = new JSONObject().put("guildId", idGuilde);
+            JSONObject bodyGuild = new JSONObject().put("payload", payloadGuild);
+
+            HttpRequest requeteGuild = HttpRequest.newBuilder()
+                    .uri(URI.create(urlGuild))
+                    .header("Content-Type", "application/json")
+                    .POST(HttpRequest.BodyPublishers.ofString(bodyGuild.toString()))
+                    .build();
+
+            HttpResponse<String> reponseGuild = client.send(requeteGuild, HttpResponse.BodyHandlers.ofString());
+            JSONObject jsonGuild = new JSONObject(reponseGuild.body());
+
+            JSONArray membres;
+            if (jsonGuild.has("guild")) {
+                membres = jsonGuild.getJSONObject("guild").getJSONArray("member");
+            } else if (jsonGuild.has("member")) {
+                membres = jsonGuild.getJSONArray("member");
+            } else {
+                System.err.println("Impossible de trouver 'guild' ou 'member'");
+                return;
+            }
+
+            // ---- Étape 2 : exécution en parallèle ----
+            ExecutorService pool = Executors.newFixedThreadPool(10); // 10 threads en parallèle
+            for (int i = 0; i < membres.length(); i++) {
+                JSONObject membre = membres.getJSONObject(i);
+                if (!membre.has("playerId")) continue;
+
+                String playerId = membre.getString("playerId");
+
+                pool.submit(() -> {
+                    try {
+                        // Requête /player
+                        JSONObject payloadPlayer = new JSONObject().put("playerId", playerId);
+                        JSONObject bodyPlayer = new JSONObject().put("payload", payloadPlayer);
+
+                        HttpRequest requetePlayer = HttpRequest.newBuilder()
+                                .uri(URI.create(urlPlayer))
+                                .header("Content-Type", "application/json")
+                                .POST(HttpRequest.BodyPublishers.ofString(bodyPlayer.toString()))
+                                .build();
+
+                        HttpResponse<String> reponsePlayer = client.send(requetePlayer, HttpResponse.BodyHandlers.ofString());
+                        JSONObject jsonPlayer = new JSONObject(reponsePlayer.body());
+
+                        String pseudo = jsonPlayer.optString("name", "(inconnu)");
+                        JSONArray roster = jsonPlayer.optJSONArray("rosterUnit");
+                        if (roster == null) return;
+
+                        for (int j = 0; j < roster.length(); j++) {
+                            JSONObject unit = roster.getJSONObject(j);
+                            if (unit.optString("definitionId", "").contains("GREATMOTHERS")) {
+                                JSONArray skills = unit.optJSONArray("skill");
+                                if (skills == null) return;
+
+                                boolean leaderTier6 = false;
+                                boolean uniqueTier6 = false;
+
+                                for (int k = 0; k < skills.length(); k++) {
+                                    JSONObject skill = skills.getJSONObject(k);
+                                    String skillId = skill.optString("id");
+                                    int tier = skill.optInt("tier", -1);
+
+                                    if (skillId.equals("leaderskill_GREATMOTHERS")) {
+                                        leaderTier6 = (tier == 6);
+                                    } else if (skillId.equals("uniqueskill_GREATMOTHERS01")) {
+                                        uniqueTier6 = (tier == 6);
+                                    }
+                                    // ---- Filtrer uniquement different de 6 ----
+                                    if (skillId.equals("leaderskill_GREATMOTHERS") && tier != 6) {
+                                    	System.out.println(pseudo + " n'a pas l'omicron sur le LEAD");
+                                    }
+                                    if (skillId.equals("uniqueskill_GREATMOTHERS01") && tier != 6) {
+                                        System.out.println(pseudo + " n'a pas l'omicron sur l'unique");
+                                    }
+                                }
+
+                                // Affichage des résultats
+//                                System.out.println("Leader : " + leaderTier6 + "❌");
+//                                System.out.println("Unique : " + uniqueTier6 + "❌");
+                            }
+                        }
+                    } catch (Exception e) {
+                        e.printStackTrace();
+                    }
+                });
+            }
+
+            pool.shutdown();
+            pool.awaitTermination(5, TimeUnit.MINUTES);
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+}
