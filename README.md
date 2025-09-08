@@ -9,7 +9,7 @@ L’objectif est de récupérer des informations sur les joueurs, guildes et com
 
 Téléchargez `swgoh-comlink-3.2.0.exe` et lancez le serveur avec la ligne suivante :  
 ```bash
-swgoh-comlink-3.2.0.exe --name APIswgoh --port 3000```
+swgoh-comlink-3.2.0.exe --name APIswgoh --port 3000```bash
 
 ## 🧪 Tester l’API avec Postman
 
