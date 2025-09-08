@@ -1,3 +1,14 @@
+# **Sommaire**
+
+* 🔥 SWGOH Comlink Java Client](#-swgoh-comlink-java-client)
+  * [⚙️ Installation et lancement du serveur API](#️-installation-et-lancement-du-serveur-api)
+  * [🧪 Tester l’API avec Postman](#️-tester-lapi-avec-postman)
+    * [1️⃣ Les requêtes guild](#1-les-requetes-guild)
+    * [2️⃣ Les requêtes player](#2-les-requetes-player)
+  * [✅ Exemple de réponse `/player`](#-exemple-de-réponse-player)
+  * [💡 Exemple](#-exemple)
+
+
 # **🔥 SWGOH Comlink Java Client**
 
 Projet Java permettant d’interagir avec l’API **swgoh-comlink** en local.  
