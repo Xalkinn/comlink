@@ -19,7 +19,7 @@ public class ComptageOmicrons {
     public static void main(String[] args) throws Exception {
         //JoueursGuilde.main(args);
         //PseudosGuilde.main(args);
-    	
+    	System.out.println("______________________________________________________________________");
         System.out.println("===== Check des omicrons sur Padawan Sabine Wren : =====");
         AbilitiesSabine.main(args);
         System.out.println("______________________________________________________________________");

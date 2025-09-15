@@ -90,7 +90,7 @@ public class AbilitiesCalKestis {
                                         System.out.println(pseudo + " n'a pas l'omicron sur l'unique");
                                     }
                                 }
-
+                                System.out.println();
                                 // Affichage des résultats
 //                                System.out.println("Leader : " + leaderTier6 + "❌");
 //                                System.out.println("Unique : " + uniqueTier6 + "❌");

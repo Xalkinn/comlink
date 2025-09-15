@@ -90,6 +90,7 @@ public class AbilitiesSyndulla {
                                         System.out.println(pseudo + " n'a pas l'omicron sur l'unique");
                                     }
                                 }
+                                System.out.println();
 
                                 // Affichage des résultats
 //                                System.out.println("Leader : " + leaderTier6 + "❌");
