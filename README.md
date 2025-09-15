@@ -165,6 +165,7 @@ L’arborescence du projet est organisée en plusieurs packages selon les rôles
 src/main/java/
 ├── Lancement/
 │   ├── ComptageOmicrons.java
+│   ├── ComptageOmicronListe2.java
 │   └── ListeMembresGuilde.java
 │
 ├── personnageOmicron/
@@ -178,6 +179,13 @@ src/main/java/
 │   ├── AbilitiesMaraJade.java
 │   ├── AbilitiesMasterQuiGon.java
 │   ├── AbilitiesSabine.java
+│   ├── AbilitiesTrench.java
+│   ├── AbilitiesGrandInquisitor.java
+│   ├── AbilitiesMace.java
+│   ├── AbilitiesHera.java
+│   ├── AbilitiesShin.java
+│   ├── AbilitiesDCT.java
+│   ├── AbilitiesDTMG.java
 │   └── AbilitiesSyndulla.java
 │
 └── swgoh/comlink/
@@ -194,6 +202,7 @@ Ce package contient les classes principales pour démarrer l’application :
 | Classe                    | Rôle                                                                       |
 | ------------------------- | -------------------------------------------------------------------------- |
 | `ComptageOmicrons.java`   | Lance la vérification des **omicrons** pour tous les joueurs de la guilde selon la liste obligatoire. |
+| `ComptageOmicronListe2.java` | Lance la vérification des **omicrons** pour tous les joueurs de la guilde selon la liste secondaire.|
 | `ListeMembresGuilde.java` | Affiche les **membres d’une guilde** ainsi que leurs `playerId`.           |
 
 ## Package personnageOmicron
