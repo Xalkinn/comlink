@@ -1,6 +1,7 @@
 package relique;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public class Comptage {
@@ -114,6 +115,18 @@ public class Comptage {
                     total.merge(entry.getKey(), entry.getValue(), Integer::sum);
                 }
             }
+        }
+        return total;
+    }
+    
+ // Nouvelle méthode pour plusieurs personnages
+    public static Map<String, Integer> calculateMaterialsForMultiple(List<int[]> personnages) {
+        Map<String, Integer> total = new HashMap<>();
+        for (int[] p : personnages) {
+            int start = p[0];
+            int end = p[1];
+            Map<String, Integer> materialForOne = calculateMaterials(start, end);
+            materialForOne.forEach((k, v) -> total.merge(k, v, Integer::sum));
         }
         return total;
     }

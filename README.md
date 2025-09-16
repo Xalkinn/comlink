@@ -11,6 +11,7 @@ Calcul de matos de relique, etc...
   * [Structure du code](#structure)
   * [⚙️ Installation et lancement du serveur API](#️-Installation-et-lancement-du-serveur-api)
   * [Comptage matériel de relique](#Comptage-Niveaux-Relique)
+  	* [Exemple](#-3.Exemple-dutilisation)
   * [🧪 Tester l’API avec Postman](#️Tester-lapi-avec-postman)
   	* [1️⃣ Les requêtes guild](#Les-requetes-guild)
   	* [2️⃣ Les requêtes player](#Les-requetes-player)
@@ -238,11 +239,17 @@ System.out.println("Pseudo du joueur : " + pseudo);
 Un petit programme Java permettant de calculer le **matériel nécessaire** pour faire évoluer un personnage de **relique R0 à R9** 
 
 ## Fonctionnalités
-- Calcul du matériel nécessaire pour passer d’un niveau de relique à un autre.
-- Affichage des résultats **formatés et triés** :
-  - Matériel de base pour les reliques.
-  - Données de signal (Signal Data I, II, III).
-- Boucle interactive : possibilité de refaire un calcul sans relancer le programme.
+* Calcul du matériel nécessaire pour passer d’un niveau de relique à un autre.
+
+* Possibilité d’ajouter plusieurs personnages, chacun avec un niveau de départ et d’arrivée différent, et de cumuler automatiquement le matériel nécessaire.
+
+* Affichage des résultats formatés et triés :
+
+  * Matériel de base pour les reliques.
+
+  * Données de signal (Signal Data I, II, III)
+
+* Boucle interactive : possibilité de refaire un calcul sans relancer le programme.
 
 ## Exécution
 
@@ -260,6 +267,8 @@ java -cp src/main/java ComptageNiveauxRelique
 ```
 
 #### 3. Exemple d’utilisation
+
+Pour le cas avec un personnage simplement : 
 
 ```yaml
 Niveau de départ (0-9) : 2
@@ -279,6 +288,35 @@ Signal Data II : 40
 
 Voulez-vous faire un autre calcul ? (o/n) : n
 Fin du programme. À bientôt !
-```
+````
 
+Pour plusieurs personnages : 
+
+```yaml
+=== Calcul des reliques ===
+Niveau de départ (0-9) : 5
+Niveau d'arrivée (0-9) : 7
+Ajouter un autre personnage ? (o/n) : o
+
+Niveau de départ (0-9) : 3
+Niveau d'arrivée (0-9) : 5
+Ajouter un autre personnage ? (o/n) : n
+
+Matériel nécessaire pour tous les personnages :
+
+Matériel de base pour les reliques
+Circuit imprimé en carbonite : 180
+Câblage en bronzium : 220
+Transistor en chronium : 150
+Dissipateur thermique en aurodium : 50
+...
+
+Données de signal
+Signal Data I : 120
+Signal Data II : 80
+Signal Data III : 30
+
+Voulez-vous faire un autre calcul ? (o/n) : n
+Fin du programme. À bientôt !
+```
 
