@@ -1,5 +1,6 @@
 # **Sommaire**
 
+  * [Structure du code](#structure)
   * [⚙️ Installation et lancement du serveur API](#️-Installation-et-lancement-du-serveur-api)
   * [🧪 Tester l’API avec Postman](#️Tester-lapi-avec-postman)
   	* [1️⃣ Les requêtes guild](#Les-requetes-guild)
@@ -8,7 +9,7 @@
   * [Exemple en java](#exemple-en-java)
   	* [Récupération d'un playerId d'une guilde](#recuperer-les-playerid-dune-guilde)
   	* [Récupération d'un pseudo d'un joueur via l'Id](#recuperer-le-pseudo-name-dun-joueur)
-  * [Structure du code](#structure)
+  * [Comptage matériel de relique](#Comptage-Niveaux-Relique)
 
 # **🔥 SWGOH Comlink Java Client**
 
@@ -166,6 +167,7 @@ src/main/java/
 ├── Lancement/
 │   ├── ComptageOmicrons.java
 │   ├── ComptageOmicronListe2.java
+│   ├── ComptageNiveauxRelique.java
 │   └── ListeMembresGuilde.java
 │
 ├── personnageOmicron/
@@ -187,6 +189,10 @@ src/main/java/
 │   ├── AbilitiesDCT.java
 │   ├── AbilitiesDTMG.java
 │   └── AbilitiesSyndulla.java
+│
+├── relique/
+│   ├── Comptage.java
+│   └── Label.java
 │
 └── swgoh/comlink/
     ├── ClientComlink.java
@@ -239,3 +245,54 @@ Ce package gère la communication avec le serveur swgoh-comlink.
 ✅ Vérifier si les omicrons sont bien appliqués sur certaines compétences.
 
 ✅ Exécuter les vérifications en parallèle pour accélérer le traitement d’une guilde complète.
+
+# Comptage Niveaux Relique
+
+Un petit programme Java permettant de calculer le **matériel nécessaire** pour faire évoluer un personnage de **relique R0 à R9** 
+
+## Fonctionnalités
+- Calcul du matériel nécessaire pour passer d’un niveau de relique à un autre.
+- Affichage des résultats **formatés et triés** :
+  - Matériel de base pour les reliques.
+  - Données de signal (Signal Data I, II, III).
+- Boucle interactive : possibilité de refaire un calcul sans relancer le programme.
+
+
+## Exécution
+
+### 1. Compiler le projet
+Depuis la racine du projet :
+
+```bash
+javac src/main/java/relique/*.java src/main/java/ComptageNiveauxRelique.java
+```
+
+#### 2. Lancer le programme
+
+```bash
+java -cp src/main/java ComptageNiveauxRelique
+```
+
+#### 3. Exemple d’utilisation
+
+```yaml
+Niveau de départ (0-9) : 2
+Niveau d'arrivée (0-9) : 5
+
+Matériel nécessaire pour passer de R2 à R5 :
+
+Matériel de base pour les reliques
+Circuit imprimé en carbonite : 90
+Câblage en bronzium : 120
+Transistor en chronium : 90
+Dissipateur thermique en aurodium : 20
+
+Données de signal
+Signal Data I : 60
+Signal Data II : 40
+
+Voulez-vous faire un autre calcul ? (o/n) : n
+Fin du programme. À bientôt !
+```
+
+
