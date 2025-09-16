@@ -5,7 +5,6 @@
   * [🧪 Tester l’API avec Postman](#️Tester-lapi-avec-postman)
   	* [1️⃣ Les requêtes guild](#Les-requetes-guild)
   	* [2️⃣ Les requêtes player](#Les-requetes-player)
-  * [💡 Exemple](#exemple)
   * [Exemple en java](#exemple-en-java)
   	* [Récupération d'un playerId d'une guilde](#recuperer-les-playerid-dune-guilde)
   	* [Récupération d'un pseudo d'un joueur via l'Id](#recuperer-le-pseudo-name-dun-joueur)
@@ -257,10 +256,9 @@ Un petit programme Java permettant de calculer le **matériel nécessaire** pour
   - Données de signal (Signal Data I, II, III).
 - Boucle interactive : possibilité de refaire un calcul sans relancer le programme.
 
-
 ## Exécution
 
-### 1. Compiler le projet
+#### 1. Compiler le projet
 Depuis la racine du projet :
 
 ```bash
