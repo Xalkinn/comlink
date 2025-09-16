@@ -75,6 +75,5 @@ public class ComptageNiveauxRelique {
             System.out.println(); // saut de ligne pour lisibilité
         }
 
-        sc.close();
     }
 }

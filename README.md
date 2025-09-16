@@ -1,21 +1,96 @@
-# **Sommaire**
-
-  * [Structure du code](#structure)
-  * [⚙️ Installation et lancement du serveur API](#️-Installation-et-lancement-du-serveur-api)
-  * [🧪 Tester l’API avec Postman](#️Tester-lapi-avec-postman)
-  	* [1️⃣ Les requêtes guild](#Les-requetes-guild)
-  	* [2️⃣ Les requêtes player](#Les-requetes-player)
-  * [Exemple en java](#exemple-en-java)
-  	* [Récupération d'un playerId d'une guilde](#recuperer-les-playerid-dune-guilde)
-  	* [Récupération d'un pseudo d'un joueur via l'Id](#recuperer-le-pseudo-name-dun-joueur)
-  * [Comptage matériel de relique](#Comptage-Niveaux-Relique)
-
 # **🔥 SWGOH Comlink Java Client**
 
 Projet Java permettant d’interagir avec l’API **swgoh-comlink** en local.  
 L’objectif est de récupérer des informations sur les joueurs, guildes et compétences spécifiques (par ex. Boss Nass, Greatmothers).
+Calcul de matos de relique, etc...
 
 ---
+
+# **Sommaire**
+
+  * [Structure du code](#structure)
+  * [⚙️ Installation et lancement du serveur API](#️-Installation-et-lancement-du-serveur-api)
+  * [Comptage matériel de relique](#Comptage-Niveaux-Relique)
+  * [🧪 Tester l’API avec Postman](#️Tester-lapi-avec-postman)
+  	* [1️⃣ Les requêtes guild](#Les-requetes-guild)
+  	* [2️⃣ Les requêtes player](#Les-requetes-player)
+
+
+# Structure
+
+L’arborescence du projet est organisée en plusieurs packages selon les rôles des classes :
+
+```shell
+src/main/java/
+├── lancement/
+│   ├── MainApplication.java         # Menu principal
+│   ├── ComptageNiveauxRelique.java  # Calcul des niveaux de relique
+│   ├── ComptageOmicrons.java        # Menu Omicrons Liste 1
+│   ├── ComptageOmicronListe2.java   # Menu Omicrons Liste 2
+│   └── ListeMembresGuilde.java      # Liste des membres de la guilde
+│
+├── personnageOmicron/
+│   ├── AbilitiesBossNass.java
+│   ├── AbilitiesCalKestis.java
+│   ├── ... (autres personnages)
+│
+├── relique/
+│   ├── Comptage.java                 # Calcul du matériel requis pour les reliques
+│   └── Label.java                    # Contient tous les libellés du matériel
+│
+└── swgoh/comlink/
+    ├── ClientComlink.java
+    ├── ComlinkGuilde.java
+    ├── JoueursGuilde.java
+    └── PseudosGuilde.java
+
+```
+
+## Le Package Lancement
+
+Ce package contient les classes principales pour démarrer l’application :
+
+| Classe                    | Rôle                                                                       |
+| ------------------------- | -------------------------------------------------------------------------- |
+| `ComptageOmicrons.java`   | Lance la vérification des **omicrons** pour tous les joueurs de la guilde selon la liste obligatoire. |
+| `ComptageOmicronListe2.java` | Lance la vérification des **omicrons** pour tous les joueurs de la guilde selon la liste secondaire.|
+| `ListeMembresGuilde.java` | Affiche les **membres d’une guilde** ainsi que leurs `playerId`.           |
+| `MainApplication.java` | Permet de lancer le programme général      |
+
+## Package personnageOmicron
+
+Ce package regroupe toutes les classes qui vérifient les omicrons de personnages spécifiques.
+Chaque classe cible un personnage précis et affiche si ses compétences importantes (leaderskill, uniqueskill, etc.) sont ou non au niveau attendu (souvent tier 6).
+
+Exemples :
+
+AbilitiesBossNass.java → Vérifie Boss Nass (leaderskill).
+
+AbilitiesGreatMothers.java → Vérifie Great Mothers (leaderskill et uniqueskill).
+
+AbilitiesSabine.java → Vérifie Padawan Sabine (skills spécifiques).
+
+… et ainsi de suite pour Cal Kestis, Droideka, Fulcrum, Juhani, Kelleran Beq, Mara Jade, Master Qui-Gon, Syndulla.
+
+## Package swgoh.comlink
+
+Ce package gère la communication avec le serveur swgoh-comlink.
+| Classe               | Rôle                                                                  |
+| -------------------- | --------------------------------------------------------------------- |
+| `ClientComlink.java` | Classe utilitaire de connexion avec l’API locale.                     |
+| `ComlinkGuilde.java` | Effectue les appels `/guild` pour récupérer les données d’une guilde. |
+| `JoueursGuilde.java` | Récupère les **playerId** des membres d’une guilde.                   |
+| `PseudosGuilde.java` | Associe les **pseudos (names)** aux `playerId` récupérés.             |
+
+🚀 Ce que le projet permet de faire
+
+✅ Lister tous les membres d’une guilde avec leurs playerId et pseudos.
+
+✅ Analyser les compétences (skills) d’un personnage précis pour tous les membres (ex : Boss Nass, Great Mothers, etc.).
+
+✅ Vérifier si les omicrons sont bien appliqués sur certaines compétences.
+
+✅ Exécuter les vérifications en parallèle pour accélérer le traitement d’une guilde complète.
 
 ## **⚙️ Installation et lancement du serveur API**
 
@@ -157,93 +232,6 @@ JSONObject jsonPlayer = new JSONObject(reponsePlayer.body());
 String pseudo = jsonPlayer.optString("name", "(inconnu)");
 System.out.println("Pseudo du joueur : " + pseudo);
 ```
-# Structure
-
-L’arborescence du projet est organisée en plusieurs packages selon les rôles des classes :
-
-```shell
-src/main/java/
-├── Lancement/
-│   ├── ComptageOmicrons.java
-│   ├── ComptageOmicronListe2.java
-│   ├── ComptageNiveauxRelique.java
-│   └── ListeMembresGuilde.java
-│
-├── personnageOmicron/
-│   ├── AbilitiesBossNass.java
-│   ├── AbilitiesCalKestis.java
-│   ├── AbilitiesDroideka.java
-│   ├── AbilitiesFulcrum.java
-│   ├── AbilitiesGreatMothers.java
-│   ├── AbilitiesJuhani.java
-│   ├── AbilitiesKelleranBeq.java
-│   ├── AbilitiesMaraJade.java
-│   ├── AbilitiesMasterQuiGon.java
-│   ├── AbilitiesSabine.java
-│   ├── AbilitiesTrench.java
-│   ├── AbilitiesGrandInquisitor.java
-│   ├── AbilitiesMace.java
-│   ├── AbilitiesHera.java
-│   ├── AbilitiesShin.java
-│   ├── AbilitiesDCT.java
-│   ├── AbilitiesDTMG.java
-│   └── AbilitiesSyndulla.java
-│
-├── relique/
-│   ├── Comptage.java
-│   └── Label.java
-│
-└── swgoh/comlink/
-    ├── ClientComlink.java
-    ├── ComlinkGuilde.java
-    ├── JoueursGuilde.java
-    └── PseudosGuilde.java
-```
-
-## Le Package Lancement
-
-Ce package contient les classes principales pour démarrer l’application :
-
-| Classe                    | Rôle                                                                       |
-| ------------------------- | -------------------------------------------------------------------------- |
-| `ComptageOmicrons.java`   | Lance la vérification des **omicrons** pour tous les joueurs de la guilde selon la liste obligatoire. |
-| `ComptageOmicronListe2.java` | Lance la vérification des **omicrons** pour tous les joueurs de la guilde selon la liste secondaire.|
-| `ListeMembresGuilde.java` | Affiche les **membres d’une guilde** ainsi que leurs `playerId`.           |
-
-## Package personnageOmicron
-
-Ce package regroupe toutes les classes qui vérifient les omicrons de personnages spécifiques.
-Chaque classe cible un personnage précis et affiche si ses compétences importantes (leaderskill, uniqueskill, etc.) sont ou non au niveau attendu (souvent tier 6).
-
-Exemples :
-
-AbilitiesBossNass.java → Vérifie Boss Nass (leaderskill).
-
-AbilitiesGreatMothers.java → Vérifie Great Mothers (leaderskill et uniqueskill).
-
-AbilitiesSabine.java → Vérifie Padawan Sabine (skills spécifiques).
-
-… et ainsi de suite pour Cal Kestis, Droideka, Fulcrum, Juhani, Kelleran Beq, Mara Jade, Master Qui-Gon, Syndulla.
-
-## Package swgoh.comlink
-
-Ce package gère la communication avec le serveur swgoh-comlink.
-| Classe               | Rôle                                                                  |
-| -------------------- | --------------------------------------------------------------------- |
-| `ClientComlink.java` | Classe utilitaire de connexion avec l’API locale.                     |
-| `ComlinkGuilde.java` | Effectue les appels `/guild` pour récupérer les données d’une guilde. |
-| `JoueursGuilde.java` | Récupère les **playerId** des membres d’une guilde.                   |
-| `PseudosGuilde.java` | Associe les **pseudos (names)** aux `playerId` récupérés.             |
-
-🚀 Ce que le projet permet de faire
-
-✅ Lister tous les membres d’une guilde avec leurs playerId et pseudos.
-
-✅ Analyser les compétences (skills) d’un personnage précis pour tous les membres (ex : Boss Nass, Great Mothers, etc.).
-
-✅ Vérifier si les omicrons sont bien appliqués sur certaines compétences.
-
-✅ Exécuter les vérifications en parallèle pour accélérer le traitement d’une guilde complète.
 
 # Comptage Niveaux Relique
 
