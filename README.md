@@ -384,3 +384,14 @@ Table **Personnage**
 
 MySQL doit être installé et accessible (exemple local sur port 3333).
 Créer une base swgoh et les tables joueur et personnage comme indiqué ci-dessus.
+
+### Exemple de requête SQL pour un joueur sur 4 toons 
+
+```sql
+SELECT j.nom, p.base_id, p.etoiles, p.gear, p.relic, p.date_maj
+FROM personnage p
+JOIN joueur j ON p.joueur_id = j.id
+WHERE j.id = 36
+  AND p.base_id IN ('OPERATIVE', 'DISGUISEDCLONETROOPER', 'SCORCH', 'APPO');
+```
+
