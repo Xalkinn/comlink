@@ -15,6 +15,8 @@ Calcul de matos de relique, etc...
   * [🧪 Tester l’API avec Postman](#️Tester-lapi-avec-postman)
   	* [1️⃣ Les requêtes guild](#Les-requetes-guild)
   	* [2️⃣ Les requêtes player](#Les-requetes-player)
+  * [Ajout de suivi des joueurs](#AJOUT-DE-SUIVI-POUR-JOUEURS)
+  	* [Base de données](#Structure-de-la-BDD)
 
 
 # Structure
@@ -28,12 +30,21 @@ src/main/java/
 │   ├── ComptageNiveauxRelique.java  # Calcul des niveaux de relique
 │   ├── ComptageOmicrons.java        # Menu Omicrons Liste 1
 │   ├── ComptageOmicronListe2.java   # Menu Omicrons Liste 2
-│   └── ListeMembresGuilde.java      # Liste des membres de la guilde
+│   ├── ListeMembresGuilde.java      # Liste des membres de la guilde
+│   └── UpdateAllRosters.java
 │
 ├── personnageOmicron/
 │   ├── AbilitiesBossNass.java
 │   ├── AbilitiesCalKestis.java
-│   ├── ... (autres personnages)
+│   └── ... (autres personnages)
+│
+├── dao/
+│   ├── DatabaseManager.java
+│   ├── JoueurDAO.java
+│   └── PersonnageDAO.java
+│
+├── utils/
+│   └── HttpUtils.java
 │
 ├── relique/
 │   ├── Comptage.java                 # Calcul du matériel requis pour les reliques
@@ -320,3 +331,56 @@ Voulez-vous faire un autre calcul ? (o/n) : n
 Fin du programme. À bientôt !
 ```
 
+# AJOUT DE SUIVI POUR JOUEURS
+
+## Fonctionnalités
+
+* Récupération des joueurs d’une guilde via l’API Comlink.
+
+* Stockage des joueurs dans une BDD MySQL locale.
+
+* Récupération du roster (personnages) pour chaque joueur :
+
+* Nom du personnage (base_id)
+
+* Nombre d’étoiles (currentRarity)
+
+* Niveau (currentLevel)
+
+* Gear (currentTier)
+
+* Niveau de relique (relic)
+
+* Historisation : chaque exécution ajoute un timestamp (date_maj) pour suivre la progression.
+
+* Possibilité de filtrer et d’afficher des personnages spécifiques pour un joueur.
+
+## Structure de la BDD
+
+Table **Joueur**
+
+| Colonne | Type        | Description                |
+| ------- | ----------- | -------------------------- |
+| id      | INT         | Identifiant auto-increment |
+| pseudo  | VARCHAR(50) | Nom du joueur              |
+
+Table **Personnage**
+
+| Colonne    | Type         | Description                                      |
+| ---------- | ------------ | ------------------------------------------------ |
+| id         | INT          | Identifiant auto-increment                       |
+| joueur\_id | INT          | Référence vers `joueur.id`                       |
+| nom        | VARCHAR(100) | Nom complet (`definitionId`)                     |
+| base\_id   | VARCHAR(100) | ID du personnage (`DISGUISEDCLONETROOPER`, etc.) |
+| etoiles    | INT          | Nombre d’étoiles                                 |
+| niveau     | INT          | Niveau du personnage                             |
+| gear       | INT          | Gear Tier                                        |
+| relic      | INT          | Niveau de relique si Gear 13                     |
+| date\_maj  | DATETIME     | Timestamp de l’insertion                         |
+
+### Configuration
+
+**Base de données**
+
+MySQL doit être installé et accessible (exemple local sur port 3333).
+Créer une base swgoh et les tables joueur et personnage comme indiqué ci-dessus.

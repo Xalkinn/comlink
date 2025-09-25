@@ -7,6 +7,8 @@ import java.net.http.HttpResponse;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import dao.JoueurDAO;
+
 public class PseudosGuilde {
     public static void main(String[] args) {
         String idGuilde = "PzZXMmXISCG8tP9Blinblw"; // ⚡ Remplace par ton vrai guildId
@@ -60,6 +62,13 @@ public class PseudosGuilde {
                     // Extraire et afficher le pseudo
                     if (jsonPlayer.has("name")) {
                         String pseudo = jsonPlayer.getString("name");
+                        String playerIdComlink = jsonPlayer.getString("playerId");
+                        String allyCode = jsonPlayer.optString("allyCode", null);
+                        String guildName = jsonPlayer.optString("guildName", null);
+                        
+                        JoueurDAO listeJoueur = new JoueurDAO();
+                        listeJoueur.insertJoueur(playerIdComlink, allyCode, pseudo, guildName);
+                        
                         System.out.println("- " + pseudo + " (id: " + playerId + ")");
                     }
                 }
