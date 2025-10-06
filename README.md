@@ -395,3 +395,116 @@ WHERE j.id = 36
   AND p.base_id IN ('OPERATIVE', 'DISGUISEDCLONETROOPER', 'SCORCH', 'APPO');
 ```
 
+### Quelques requête SQL
+
+```sql
+SELECT 
+    j.nom,
+    p250.base_id AS perso_2509,
+    p250.relic AS relic_2509,
+    p27.base_id AS perso_2709,
+    p27.relic AS relic_2709
+FROM personnage2709 p27
+JOIN joueur j ON p27.joueur_id = j.id
+LEFT JOIN personnage2509 p250 
+    ON p27.joueur_id = p250.joueur_id
+    AND p27.base_id = p250.base_id
+WHERE p27.base_id IN ('OPERATIVE', 'DISGUISEDCLONETROOPER', 'SCORCH', 'APPO')
+  AND p27.relic >= 9
+  AND (p250.relic IS NULL OR p250.relic < 9);
+  ```
+```sql
+-- Création de la table joueur
+CREATE TABLE joueur (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    player_id VARCHAR(50) UNIQUE NOT NULL,
+    name VARCHAR(100) NOT NULL,
+    ally_code VARCHAR(20),
+    guild_name VARCHAR(100)
+);
+```
+```sql
+-- Création de la table personnage
+CREATE TABLE personnage (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    joueur_id INT NOT NULL,
+    base_id VARCHAR(100) NOT NULL,   -- ex : DISGUISEDCLONETROOPER
+    etoiles INT NOT NULL,            -- currentRarity
+    niveau INT NOT NULL,             -- currentLevel
+    gear INT NOT NULL,               -- currentTier
+    nom VARCHAR(100) NOT NULL,
+    relic INT DEFAULT 0,             -- relic.currentTier si gear = 13
+    date_capture DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (joueur_id) REFERENCES joueur(id)
+);
+```
+```sql
+-- Check de perso JMMW r5
+SELECT j.nom, p.base_id, p.etoiles, p.gear, p.relic, p.date_maj
+FROM personnage p JOIN joueur j ON p.joueur_id = j.id
+WHERE p.base_id IN ('OPERATIVE', 'DISGUISEDCLONETROOPER', 'SCORCH', 'APPO', 'VANGUARDTEMPLEGUARD', 'DEPABILLABA', 'JEDIMASTERMACEWINDU') AND relic => 5;
+```
+```sql
+-- Check d'évolution clone DS
+SELECT 
+    j.nom,
+    p250.base_id AS perso_2509,
+    p250.relic AS relic_2509,
+    p27.base_id AS perso_2709,
+    p27.relic AS relic_2709
+FROM personnage2709 p27
+JOIN joueur j ON p27.joueur_id = j.id
+LEFT JOIN personnage2509 p250 
+    ON p27.joueur_id = p250.joueur_id
+    AND p27.base_id = p250.base_id
+WHERE p27.base_id IN ('OPERATIVE', 'DISGUISEDCLONETROOPER', 'SCORCH', 'APPO')
+  AND p27.relic >= 9
+  AND (p250.relic IS NULL OR p250.relic < 9);
+```
+```sql
+-- Check d'inventaire
+SELECT j.nom, p.base_id, p.etoiles, p.gear, p.relic, p.date_maj
+FROM personnage p
+JOIN joueur j ON p.joueur_id = j.id
+WHERE j.id = 36
+  AND p.base_id IN ('liste de perso');
+```
+```sql
+-- Check pour pré requis guilde 
+SELECT 
+    j.nom,
+    p.base_id,
+    p.etoiles,
+    p.gear,
+    p.relic,
+    p.date_maj
+FROM personnage2709 p
+JOIN joueur j ON p.joueur_id = j.id
+WHERE j.id = 17   -- ID du joueur
+  AND p.base_id IN (
+      'OPERATIVE', 
+      'DISGUISEDCLONETROOPER', 
+      'SCORCH', 
+      'APPO', 
+      'LORDVADER', 
+      'GRANDMOFFTARKIN'
+  )
+ORDER BY p.base_id;
+```
+```sql
+--Check pour voir le up récent en relique
+SELECT 
+    j.nom,
+    p250.base_id AS perso_2509,
+    p250.relic AS relic_2509,
+    p06.base_id AS perso_0610,
+    p06.relic AS relic_0610
+FROM personnage0610 p06
+JOIN joueur j ON p06.joueur_id = j.id
+LEFT JOIN personnage2509 p250 
+    ON p06.joueur_id = p250.joueur_id
+    AND p06.base_id = p250.base_id
+WHERE p06.gear = 13
+  AND (p250.gear IS NULL OR p250.gear < p06.gear);
+```
+  

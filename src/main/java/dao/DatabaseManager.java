@@ -8,10 +8,10 @@ public class DatabaseManager {
 
     // Remplace par tes infos OVH
     private static final String HOST = "127.0.0.1"; // Nom d’hôte exact fourni par OVH
-    private static final int PORT = 3306;                        // Port MySQL (par défaut 3306)
+    private static final int PORT = 3333;                        // Port MySQL (par défaut 3306)
     private static final String DATABASE = "swgoh";      // Nom de ta base
     private static final String USER = "root";               // Identifiant MySQL
-    private static final String PASSWORD = "admin";   // Mot de passe MySQL
+    private static final String PASSWORD = "";   // Mot de passe MySQL
 
     // URL JDBC complète
     private static final String URL = String.format(
