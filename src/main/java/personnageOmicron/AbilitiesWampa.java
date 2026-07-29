@@ -11,6 +11,10 @@ import java.util.concurrent.TimeUnit;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import dao.OmicronDAO;
+import dao.OmicronDAOImpl;
+import swgoh.comlink.Omicron;
+
 public class AbilitiesWampa {
 	public static void main(String[] args) {
         String idGuilde = "PzZXMmXISCG8tP9Blinblw"; // ⚡ Remplacer par ton vrai guildId
@@ -84,6 +88,24 @@ public class AbilitiesWampa {
                                     int tier = skill.optInt("tier", -1);
                                     if (skillId.equals("uniqueskill_WAMPA02")) {
                                         uniqueTier6 = (tier == 7);
+                                        OmicronDAO dao = new OmicronDAOImpl();
+                                        String typeCapacite = "";
+                                		if(skillId.contains("leader")) {
+                                		    typeCapacite = "LEADER";
+                                		}
+                                		else if(skillId.contains("unique")) {
+                                		    typeCapacite = "UNIQUE";
+                                		}
+                                		else {
+                                		    typeCapacite = "SPECIALE";
+                                		};
+                                        Omicron resultat = new Omicron(
+                                        		playerId,
+                                        		pseudo,
+                                        		"WAMPA02",
+                                        		typeCapacite,
+                                        		tier == 7);
+                                        dao.insert(resultat);
                                     }
                                     // ---- Filtrer uniquement different de 6 ----                                  
                                     if (skillId.equals("uniqueskill_WAMPA02") && tier != 7) {

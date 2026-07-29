@@ -1,5 +1,6 @@
 package personnageOmicron;
 
+import java.awt.Window.Type;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -10,6 +11,11 @@ import java.util.concurrent.TimeUnit;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
+
+import dao.OmicronDAO;
+import dao.OmicronDAOImpl;
+import swgoh.comlink.Omicron;
+import swgoh.comlink.Omicron.TypeCapacite;
 
 public class AbilitiesMasterQuiGon {
 	public static void main(String[] args) {
@@ -83,7 +89,30 @@ public class AbilitiesMasterQuiGon {
                                     String skillId = skill.optString("id");
                                     int tier = skill.optInt("tier", -1);
                                     if (skillId.equals("uniqueskill_MASTERQUIGON01")) {
-                                        uniqueTier6 = (tier == 6);
+
+                                        OmicronDAO dao = new OmicronDAOImpl();
+                                        String typeCapacite = "";
+                                		if(skillId.contains("leader")) {
+                                		    typeCapacite = "LEADER";
+                                		}
+                                		else if(skillId.contains("unique")) {
+                                		    typeCapacite = "UNIQUE";
+                                		}
+                                		else {
+                                		    typeCapacite = "SPECIALE";
+                                		};
+                                        Omicron resultat = new Omicron(
+                                        		playerId,
+                                        		pseudo,
+                                        		"MASTERQUIGON",
+                                        		typeCapacite,
+                                        		tier == 6);
+                                        dao.insert(resultat);
+
+                                        if(tier != 6) {
+                                            System.out.println(pseudo + " n'a pas l'omicron");
+                                        }
+                                    	//uniqueTier6 = (tier == 6);
                                     }
                                     // ---- Filtrer uniquement different de 6 ----                                  
                                     if (skillId.equals("uniqueskill_MASTERQUIGON01") && tier != 6) {

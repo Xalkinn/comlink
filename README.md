@@ -5,10 +5,6 @@
 **Outil Java de suivi de guilde et de joueurs Star Wars: Galaxy of Heroes**
 via l'API locale [swgoh-comlink](https://github.com/swgoh-utils/swgoh-comlink)
 
-![Java](https://img.shields.io/badge/Java-17%2B-2E5C8A?style=flat-square&logo=openjdk&logoColor=white)
-![MySQL](https://img.shields.io/badge/MySQL-Suivi%20BDD-1F3864?style=flat-square&logo=mysql&logoColor=white)
-![Statut](https://img.shields.io/badge/Statut-En%20développement-DCE6F1?style=flat-square)
-
 </div>
 
 ---
@@ -318,6 +314,132 @@ System.out.println("Pseudo du joueur : " + pseudo);
 - **Historisation** : chaque exécution ajoute un `date_maj` pour suivre la progression
 - Filtrage et affichage ciblé par joueur / personnage
 
+## 🐳 Base de données MySQL avec Docker
+
+Afin de rendre le projet entièrement portable, la base de données MySQL est exécutée dans un conteneur Docker accompagné de phpMyAdmin.
+
+### Prérequis
+
+- Docker Desktop installé
+- Docker Engine démarré
+
+### docker-compose.yml
+
+```yaml
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: swgoh_mysql
+    restart: unless-stopped
+
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: swgoh
+      MYSQL_USER: swgoh
+      MYSQL_PASSWORD: swgoh
+
+    ports:
+      - "3333:3306"
+
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: swgoh_phpmyadmin
+    restart: unless-stopped
+
+    depends_on:
+      - mysql
+
+    environment:
+      PMA_HOST: mysql
+      PMA_PORT: 3306
+
+    ports:
+      - "8080:80"
+
+volumes:
+  mysql_data:
+```
+
+### Premier démarrage
+
+Depuis le dossier contenant le fichier `docker-compose.yml` :
+
+```bash
+docker compose up -d
+```
+
+Vérifier que les conteneurs sont bien démarrés :
+
+```bash
+docker ps
+```
+
+Vous devez obtenir au minimum :
+
+```
+swgoh_mysql
+swgoh_phpmyadmin
+```
+
+### Accès à phpMyAdmin
+
+Ouvrir :
+
+```
+http://localhost:8080
+```
+
+Connexion :
+
+| Champ | Valeur |
+|-------|--------|
+| Serveur | mysql |
+| Utilisateur | root |
+| Mot de passe | root |
+
+ou
+
+| Champ | Valeur |
+|-------|--------|
+| Serveur | mysql |
+| Utilisateur | swgoh |
+| Mot de passe | swgoh |
+
+### Connexion depuis Java
+
+```
+jdbc:mysql://localhost:3333/swgoh
+```
+
+Utilisateur :
+
+```
+swgoh
+```
+
+Mot de passe :
+
+```
+swgoh
+```
+
+### Commandes Docker utiles
+
+```bash
+docker compose up -d          # démarrer
+docker compose stop           # arrêter
+docker compose start          # redémarrer
+docker compose down           # supprimer les conteneurs
+docker compose down -v        # supprimer également les données
+docker logs swgoh_mysql       # consulter les logs MySQL
+docker ps                     # voir les conteneurs actifs
+```
+
+> 💡 Les données sont conservées dans un volume Docker (`mysql_data`). Elles persistent même après un redémarrage du PC ou un `docker compose down`.
+
 ### Structure de la BDD
 
 **Table `joueur`**
@@ -351,9 +473,22 @@ System.out.println("Pseudo du joueur : " + pseudo);
 CREATE TABLE joueur (
     id INT AUTO_INCREMENT PRIMARY KEY,
     player_id VARCHAR(50) UNIQUE NOT NULL,
-    name VARCHAR(100) NOT NULL,
+    nom VARCHAR(100) NOT NULL,
     ally_code VARCHAR(20),
-    guild_name VARCHAR(100)
+    guilde VARCHAR(100)
+);
+```
+
+```sql
+-- Création de la table omicron
+CREATE TABLE omicron (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    joueur_id VARCHAR(100),
+    personnage VARCHAR(100),
+    omicron VARCHAR(100),
+    actif BOOLEAN,
+    date_maj DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (joueur_id) REFERENCES joueur(id)
 );
 ```
 

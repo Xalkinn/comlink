@@ -11,7 +11,7 @@ public class DatabaseManager {
     private static final int PORT = 3333;                        // Port MySQL (par défaut 3306)
     private static final String DATABASE = "swgoh";      // Nom de ta base
     private static final String USER = "root";               // Identifiant MySQL
-    private static final String PASSWORD = "";   // Mot de passe MySQL
+    private static final String PASSWORD = "root";   // Mot de passe MySQL
 
     // URL JDBC complète
     private static final String URL = String.format(
