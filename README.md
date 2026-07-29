@@ -1,9 +1,13 @@
-<div align="center"> 
+<div align="center">
 
 # 🔥 SWGOH Comlink Java Client
 
 **Outil Java de suivi de guilde et de joueurs Star Wars: Galaxy of Heroes**
 via l'API locale [swgoh-comlink](https://github.com/swgoh-utils/swgoh-comlink)
+
+![Java](https://img.shields.io/badge/Java-17%2B-2E5C8A?style=flat-square&logo=openjdk&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL-Suivi%20BDD-1F3864?style=flat-square&logo=mysql&logoColor=white)
+![Statut](https://img.shields.io/badge/Statut-En%20développement-DCE6F1?style=flat-square)
 
 </div>
 
@@ -37,14 +41,55 @@ via l'API locale [swgoh-comlink](https://github.com/swgoh-utils/swgoh-comlink)
 
 ## ⚙️ Installation et lancement du serveur API
 
-1. Téléchargez `swgoh-comlink-3.2.0.exe` → [releases GitHub](https://github.com/swgoh-utils/swgoh-comlink/releases)
+Deux méthodes possibles pour faire tourner le serveur swgoh-comlink en local. La méthode Docker est recommandée : plus stable, elle évite les soucis rencontrés avec certains builds de l'exécutable `pkg` (ex. erreur `V8 rejected the bytecode cache`).
+
+### 🐳 Option recommandée — Docker
+
+1. Installez [Docker Desktop](https://www.docker.com/products/docker-desktop/) (active WSL2 si demandé lors de l'installation, sous Windows).
+2. Récupérez l'image :
+
+```bash
+docker pull ghcr.io/swgoh-utils/swgoh-comlink:latest
+```
+
+3. Lancez le conteneur :
+
+```bash
+docker run --name swgoh-comlink -d --restart always -e APP_NAME=APIswgoh -p 3000:3000 ghcr.io/swgoh-utils/swgoh-comlink:latest
+```
+
+4. Vérifiez que ça tourne :
+
+```bash
+docker ps
+```
+
+Le serveur écoute alors sur `http://localhost:3000`, exactement comme avec l'exécutable — rien à changer côté client Java.
+
+<details>
+<summary>▶️ Commandes Docker utiles</summary>
+
+```bash
+docker stop swgoh-comlink      # arrêter le serveur
+docker start swgoh-comlink     # le redémarrer
+docker logs swgoh-comlink      # voir les logs en cas de problème
+docker rm -f swgoh-comlink     # supprimer le conteneur (repartir de zéro)
+```
+
+</details>
+
+### 💾 Option alternative — exécutable Windows
+
+1. Téléchargez `swgoh-comlink-x.x.x.exe` → [releases GitHub](https://github.com/swgoh-utils/swgoh-comlink/releases)
 2. Lancez le serveur local :
 
 ```bash
 swgoh-comlink-3.2.0.exe --name APIswgoh --port 3000
 ```
 
-Le serveur écoute alors sur `http://localhost:3000` et fait le lien avec les serveurs du jeu.
+> ⚠️ Si vous rencontrez une erreur du type `V8 rejected the bytecode cache` au lancement, re-téléchargez l'exécutable (fichier potentiellement corrompu) ou basculez sur l'option Docker ci-dessus.
+
+Dans les deux cas, le serveur écoute sur `http://localhost:3000` et fait le lien avec les serveurs du jeu.
 
 ---
 

@@ -1,4 +1,5 @@
 personnageOmicron\AbilitiesDCT.class
+utils\HttpUtils.class
 personnageOmicron\AbilitiesKelleranBeq.class
 personnageOmicron\AbilitiesDroideka.class
 swgoh\comlink\JoueursGuilde.class
@@ -6,8 +7,10 @@ personnageOmicron\AbilitiesCalKestis.class
 personnageOmicron\AbilitiesShin.class
 personnageOmicron\AbilitiesJuhani.class
 relique\Label$SignalData.class
+lancement\ComptageWampa.class
 swgoh\comlink\ComlinkGuilde.class
 personnageOmicron\AbilitiesSabine.class
+dao\JoueurDAO.class
 personnageOmicron\AbilitiesGreatMothers.class
 swgoh\comlink\ClientComlink.class
 lancement\MainApplication.class
@@ -17,7 +20,9 @@ lancement\ComptageOmicrons.class
 personnageOmicron\AbilitiesMace.class
 personnageOmicron\AbilitiesGrandInquisitor.class
 personnageOmicron\AbilitiesMaraJade.class
+personnageOmicron\AbilitiesWampa.class
 lancement\ComptageNiveauxRelique.class
+personnageZeta\ZetaTeamJMMW.class
 lancement\ComptageOmicronListe2.class
 personnageOmicron\AbilitiesSyndulla.class
 personnageOmicron\AbilitiesDTMG.class
@@ -26,5 +31,10 @@ personnageOmicron\AbilitiesFulcrum.class
 personnageOmicron\AbilitiesBossNass.class
 personnageOmicron\AbilitiesTrench.class
 lancement\ListeMembresGuilde.class
+lancement\UpdateAllRosters.class
+swgoh\comlink\PseudosGuildeYoda.class
+swgoh\comlink\RosterImporter.class
 relique\Comptage.class
+dao\DatabaseManager.class
+dao\PersonnageDAO.class
 swgoh\comlink\PseudosGuilde.class
