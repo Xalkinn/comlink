@@ -5,10 +5,6 @@
 **Outil Java de suivi de guilde et de joueurs Star Wars: Galaxy of Heroes**
 via l'API locale [swgoh-comlink](https://github.com/swgoh-utils/swgoh-comlink)
 
-![Java](https://img.shields.io/badge/Java-17%2B-2E5C8A?style=flat-square&logo=openjdk&logoColor=white)
-![MySQL](https://img.shields.io/badge/MySQL-Suivi%20BDD-1F3864?style=flat-square&logo=mysql&logoColor=white)
-![Statut](https://img.shields.io/badge/Statut-En%20développement-DCE6F1?style=flat-square)
-
 </div>
 
 ---
