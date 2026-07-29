@@ -1,285 +1,115 @@
-# **🔥 SWGOH Comlink Java Client**
+<div align="center">
 
-Projet Java permettant d’interagir avec l’API **swgoh-comlink** en local.  
-L’objectif est de récupérer des informations sur les joueurs, guildes et compétences spécifiques (par ex. Boss Nass, Greatmothers).
-Calcul de matos de relique, etc...
+# 🔥 SWGOH Comlink Java Client
+
+**Outil Java de suivi de guilde et de joueurs Star Wars: Galaxy of Heroes**
+via l'API locale [swgoh-comlink](https://github.com/swgoh-utils/swgoh-comlink)
+
+![Java](https://img.shields.io/badge/Java-17%2B-2E5C8A?style=flat-square&logo=openjdk&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL-Suivi%20BDD-1F3864?style=flat-square&logo=mysql&logoColor=white)
+![Statut](https://img.shields.io/badge/Statut-En%20développement-DCE6F1?style=flat-square)
+
+</div>
 
 ---
 
-# **Sommaire**
+## 📌 En un coup d'œil
 
-  * [Structure du code](#structure)
-  * [⚙️ Installation et lancement du serveur API](#️-Installation-et-lancement-du-serveur-api)
-  * [Comptage matériel de relique](#Comptage-Niveaux-Relique)
-  	* [Exemple](#-3.Exemple-dutilisation)
-  * [🧪 Tester l’API avec Postman](#️Tester-lapi-avec-postman)
-  	* [1️⃣ Les requêtes guild](#Les-requetes-guild)
-  	* [2️⃣ Les requêtes player](#Les-requetes-player)
-  * [Ajout de suivi des joueurs](#AJOUT-DE-SUIVI-POUR-JOUEURS)
-  	* [Base de données](#Structure-de-la-BDD)
+| | |
+|---|---|
+| 🧑‍🤝‍🧑 | Liste les membres d'une guilde et leurs `playerId` |
+| 🧬 | Vérifie les **omicrons** de personnages clés (Boss Nass, Great Mothers…) |
+| 💎 | Calcule le **matériel de relique** requis (R0 → R9), multi-personnages |
+| 🗃️ | **Historise** la progression des joueurs en base MySQL |
+| ⚡ | Traitements **parallélisés** sur l'ensemble de la guilde |
 
+> 📄 Pour le détail complet des exigences et de l'architecture, voir la **[Spécification Fonctionnelle Détaillée (SFD)](./SFD_SWGOH_Comlink_Java_Client.docx)**.
 
-# Structure
+---
 
-L’arborescence du projet est organisée en plusieurs packages selon les rôles des classes :
+## 📑 Sommaire
 
-```shell
-src/main/java/
-├── lancement/
-│   ├── MainApplication.java         # Menu principal
-│   ├── ComptageNiveauxRelique.java  # Calcul des niveaux de relique
-│   ├── ComptageOmicrons.java        # Menu Omicrons Liste 1
-│   ├── ComptageOmicronListe2.java   # Menu Omicrons Liste 2
-│   ├── ListeMembresGuilde.java      # Liste des membres de la guilde
-│   └── UpdateAllRosters.java
-│
-├── personnageOmicron/
-│   ├── AbilitiesBossNass.java
-│   ├── AbilitiesCalKestis.java
-│   └── ... (autres personnages)
-│
-├── dao/
-│   ├── DatabaseManager.java
-│   ├── JoueurDAO.java
-│   └── PersonnageDAO.java
-│
-├── utils/
-│   └── HttpUtils.java
-│
-├── relique/
-│   ├── Comptage.java                 # Calcul du matériel requis pour les reliques
-│   └── Label.java                    # Contient tous les libellés du matériel
-│
-└── swgoh/comlink/
-    ├── ClientComlink.java
-    ├── ComlinkGuilde.java
-    ├── JoueursGuilde.java
-    └── PseudosGuilde.java
+- [⚙️ Installation et lancement du serveur](#️-installation-et-lancement-du-serveur-api)
+- [🗂️ Structure du code](#️-structure-du-code)
+- [💎 Comptage matériel de relique](#-comptage-niveaux-relique)
+- [🧪 Tester l'API avec Postman](#-tester-lapi-avec-postman)
+- [🧬 Vérification des omicrons](#-package-personnageomicron)
+- [🗄️ Suivi des joueurs & base de données](#️-ajout-de-suivi-pour-joueurs)
+- [📚 Requêtes SQL utiles](#-quelques-requêtes-sql)
 
-```
+---
 
-## Le Package Lancement
+## ⚙️ Installation et lancement du serveur API
 
-Ce package contient les classes principales pour démarrer l’application :
+1. Téléchargez `swgoh-comlink-3.2.0.exe` → [releases GitHub](https://github.com/swgoh-utils/swgoh-comlink/releases)
+2. Lancez le serveur local :
 
-| Classe                    | Rôle                                                                       |
-| ------------------------- | -------------------------------------------------------------------------- |
-| `ComptageOmicrons.java`   | Lance la vérification des **omicrons** pour tous les joueurs de la guilde selon la liste obligatoire. |
-| `ComptageOmicronListe2.java` | Lance la vérification des **omicrons** pour tous les joueurs de la guilde selon la liste secondaire.|
-| `ListeMembresGuilde.java` | Affiche les **membres d’une guilde** ainsi que leurs `playerId`.           |
-| `MainApplication.java` | Permet de lancer le programme général      |
-
-## Package personnageOmicron
-
-Ce package regroupe toutes les classes qui vérifient les omicrons de personnages spécifiques.
-Chaque classe cible un personnage précis et affiche si ses compétences importantes (leaderskill, uniqueskill, etc.) sont ou non au niveau attendu (souvent tier 6).
-
-Exemples :
-
-AbilitiesBossNass.java → Vérifie Boss Nass (leaderskill).
-
-AbilitiesGreatMothers.java → Vérifie Great Mothers (leaderskill et uniqueskill).
-
-AbilitiesSabine.java → Vérifie Padawan Sabine (skills spécifiques).
-
-… et ainsi de suite pour Cal Kestis, Droideka, Fulcrum, Juhani, Kelleran Beq, Mara Jade, Master Qui-Gon, Syndulla.
-
-## Package swgoh.comlink
-
-Ce package gère la communication avec le serveur swgoh-comlink.
-| Classe               | Rôle                                                                  |
-| -------------------- | --------------------------------------------------------------------- |
-| `ClientComlink.java` | Classe utilitaire de connexion avec l’API locale.                     |
-| `ComlinkGuilde.java` | Effectue les appels `/guild` pour récupérer les données d’une guilde. |
-| `JoueursGuilde.java` | Récupère les **playerId** des membres d’une guilde.                   |
-| `PseudosGuilde.java` | Associe les **pseudos (names)** aux `playerId` récupérés.             |
-
-🚀 Ce que le projet permet de faire
-
-✅ Lister tous les membres d’une guilde avec leurs playerId et pseudos.
-
-✅ Analyser les compétences (skills) d’un personnage précis pour tous les membres (ex : Boss Nass, Great Mothers, etc.).
-
-✅ Vérifier si les omicrons sont bien appliqués sur certaines compétences.
-
-✅ Exécuter les vérifications en parallèle pour accélérer le traitement d’une guilde complète.
-
-## **⚙️ Installation et lancement du serveur API**
-
-Téléchargez `swgoh-comlink-3.2.0.exe` disponible [ici](https://github.com/swgoh-utils/swgoh-comlink/releases). 
-Une fois le serveur télécharger, lancez le serveur avec la ligne suivante : 
-
-```bash 
+```bash
 swgoh-comlink-3.2.0.exe --name APIswgoh --port 3000
 ```
 
-## 🧪 Tester l’API avec Postman
+Le serveur écoute alors sur `http://localhost:3000` et fait le lien avec les serveurs du jeu.
 
-Pour pouvoir effectuer les requêtes via POSTMAN, il va falloir configurer l'URL, le header et le body en JSON. 
-Ici, nous avons 2 exemples: 
-* [La guilde](#-Les-requetes-guild)
-* [Les joueurs](#-Les-requetes-player)
+---
 
-### Les requetes guild
+## 🗂️ Structure du code
 
-#### a. URL : 
-
-```http
-POST http://localhost:3000/guild
+```text
+src/main/java/
+├── lancement/            🚀 Menu principal & points d'entrée
+├── personnageOmicron/    🧬 Vérification des omicrons, un fichier par personnage
+├── dao/                  🗄️ Accès base de données (joueurs, personnages)
+├── utils/                🛠️ Fonctions transverses (appels HTTP…)
+├── relique/              💎 Calcul du matériel de relique
+└── swgoh/comlink/        🔌 Client de communication avec le serveur Comlink
 ```
 
-#### b. Headers : 
-```http
-Content-Type: application/json
-```
+### 🚀 Package `lancement`
 
-#### c. Body (JSON) :
-```json
-{
-  "payload": {
-    "guildId": "TON_GUILD_ID"
-  }
-}
-```
+| Classe | Rôle |
+|---|---|
+| `MainApplication.java` | Menu principal de l'application |
+| `ComptageNiveauxRelique.java` | Calcule le matériel requis pour monter en relique |
+| `ComptageOmicrons.java` | Vérifie les omicrons — liste obligatoire |
+| `ComptageOmicronListe2.java` | Vérifie les omicrons — liste secondaire |
+| `ListeMembresGuilde.java` | Affiche les membres d'une guilde + `playerId` |
+| `UpdateAllRosters.java` | Met à jour les rosters de tous les joueurs suivis |
 
-### Les requetes player
+### 🧬 Package `personnageOmicron`
 
-#### a. URL : 
-```http
-POST http://localhost:3000/player
-```
+Une classe par personnage suivi (`AbilitiesBossNass`, `AbilitiesCalKestis`, `AbilitiesGreatMothers`, `AbilitiesSabine`, `AbilitiesDroideka`, `AbilitiesFulcrum`, `AbilitiesJuhani`, `AbilitiesKelleranBeq`, `AbilitiesMaraJade`, `AbilitiesMasterQuiGon`, `AbilitiesSyndulla`, …), chacune indiquant si les compétences importantes (leaderskill, uniqueskill…) sont au niveau attendu (tier 6 en général).
 
-#### b. Headers : 
-```http
-Content-Type: application/json
-```
+### 🔌 Package `swgoh.comlink`
 
-#### c. Body (JSON) :
-```json
-{
-  "payload": {
-    "playerId": "fQN_PbPgT5-FTTRzzK0nvQ"
-  },
-  "enums": false
-}
-```
+| Classe | Rôle |
+|---|---|
+| `ClientComlink.java` | Connexion utilitaire à l'API locale |
+| `ComlinkGuilde.java` | Appels `/guild` → données de guilde |
+| `JoueursGuilde.java` | Récupère les `playerId` des membres |
+| `PseudosGuilde.java` | Associe pseudos ↔ `playerId` |
 
-**La réponse contient toutes les informations du joueur :**
+### ✅ Ce que le projet permet de faire
 
-* name (pseudo)
-* rosterUnit (liste des persos)
-* skill (niveau des compétences)
-* guildName, allyCode, etc...
+- Lister tous les membres d'une guilde avec `playerId` et pseudos
+- Analyser les compétences d'un personnage précis pour tous les membres
+- Vérifier si les omicrons sont bien appliqués
+- Exécuter les vérifications **en parallèle** pour accélérer le traitement
 
-# Exemple 
+---
 
-Voici un type de réponse pour une commande /player :
+## 💎 Comptage Niveaux Relique
 
-```json
-{
-  "name": "DarkVador",
-  "level": 85,
-  "allyCode": 123456789,
-  "playerId": "fQN_PbPgT5-FTTRzzK0nvQ",
-  "guildName": "Empire Galactique",
-  "rosterUnit": [
-    {
-      "definitionId": "BOSSNASS",
-      "skill": [
-        {"id": "leaderskill_BOSSNASS", "tier": 5},
-        {"id": "basicskill_BOSSNASS", "tier": 6}
-      ]
-    },
-    {
-      "definitionId": "GREATMOTHERS",
-      "skill": [
-        {"id": "leaderskill_GREATMOTHERS", "tier": 6},
-        {"id": "uniqueskill_GREATMOTHERS01", "tier": 5}
-      ]
-    }
-  ]
-}
-```
+Calcule le **matériel nécessaire** pour faire évoluer un personnage de **R0 à R9**, avec cumul possible sur plusieurs personnages.
 
-# Exemple en java
-
-## Recuperer les playerId d’une guilde
-
-```java
-JSONObject payloadGuild = new JSONObject().put("guildId", idGuilde);
-JSONObject bodyGuild = new JSONObject().put("payload", payloadGuild);
-
-HttpRequest requeteGuild = HttpRequest.newBuilder()
-        .uri(URI.create("http://localhost:3000/guild"))
-        .header("Content-Type", "application/json")
-        .POST(HttpRequest.BodyPublishers.ofString(bodyGuild.toString()))
-        .build();
-
-HttpResponse<String> reponseGuild = client.send(requeteGuild, HttpResponse.BodyHandlers.ofString());
-JSONArray membres = new JSONObject(reponseGuild.body())
-        .getJSONObject("guild")
-        .getJSONArray("member");
-
-for (int i = 0; i < membres.length(); i++) {
-    String playerId = membres.getJSONObject(i).getString("playerId");
-    System.out.println(playerId);
-}
-```
-
-## Recuperer le pseudo (name) d’un joueur
-
-```java
-JSONObject payloadPlayer = new JSONObject().put("playerId", playerId);
-JSONObject bodyPlayer = new JSONObject().put("payload", payloadPlayer).put("enums", false);
-
-HttpRequest requetePlayer = HttpRequest.newBuilder()
-        .uri(URI.create("http://localhost:3000/player"))
-        .header("Content-Type", "application/json")
-        .POST(HttpRequest.BodyPublishers.ofString(bodyPlayer.toString()))
-        .build();
-
-HttpResponse<String> reponsePlayer = client.send(requetePlayer, HttpResponse.BodyHandlers.ofString());
-JSONObject jsonPlayer = new JSONObject(reponsePlayer.body());
-
-String pseudo = jsonPlayer.optString("name", "(inconnu)");
-System.out.println("Pseudo du joueur : " + pseudo);
-```
-
-# Comptage Niveaux Relique
-
-Un petit programme Java permettant de calculer le **matériel nécessaire** pour faire évoluer un personnage de **relique R0 à R9** 
-
-## Fonctionnalités
-* Calcul du matériel nécessaire pour passer d’un niveau de relique à un autre.
-
-* Possibilité d’ajouter plusieurs personnages, chacun avec un niveau de départ et d’arrivée différent, et de cumuler automatiquement le matériel nécessaire.
-
-* Affichage des résultats formatés et triés :
-
-  * Matériel de base pour les reliques.
-
-  * Données de signal (Signal Data I, II, III)
-
-* Boucle interactive : possibilité de refaire un calcul sans relancer le programme.
-
-## Exécution
-
-#### 1. Compiler le projet
-Depuis la racine du projet :
+**Compiler puis lancer :**
 
 ```bash
 javac src/main/java/relique/*.java src/main/java/ComptageNiveauxRelique.java
-```
-
-#### 2. Lancer le programme
-
-```bash
 java -cp src/main/java ComptageNiveauxRelique
 ```
 
-#### 3. Exemple d’utilisation
-
-Pour le cas avec un personnage simplement : 
+<details>
+<summary>▶️ Exemple — un seul personnage</summary>
 
 ```yaml
 Niveau de départ (0-9) : 2
@@ -299,9 +129,12 @@ Signal Data II : 40
 
 Voulez-vous faire un autre calcul ? (o/n) : n
 Fin du programme. À bientôt !
-````
+```
 
-Pour plusieurs personnages : 
+</details>
+
+<details>
+<summary>▶️ Exemple — plusieurs personnages cumulés</summary>
 
 ```yaml
 === Calcul des reliques ===
@@ -331,88 +164,147 @@ Voulez-vous faire un autre calcul ? (o/n) : n
 Fin du programme. À bientôt !
 ```
 
-# AJOUT DE SUIVI POUR JOUEURS
+</details>
 
-## Fonctionnalités
+---
 
-* Récupération des joueurs d’une guilde via l’API Comlink.
+## 🧪 Tester l'API avec Postman
 
-* Stockage des joueurs dans une BDD MySQL locale.
+### 1️⃣ Requêtes `guild`
 
-* Récupération du roster (personnages) pour chaque joueur :
+| | |
+|---|---|
+| **URL** | `POST http://localhost:3000/guild` |
+| **Header** | `Content-Type: application/json` |
+| **Body** | `{ "payload": { "guildId": "TON_GUILD_ID" } }` |
 
-* Nom du personnage (base_id)
+### 2️⃣ Requêtes `player`
 
-* Nombre d’étoiles (currentRarity)
+| | |
+|---|---|
+| **URL** | `POST http://localhost:3000/player` |
+| **Header** | `Content-Type: application/json` |
+| **Body** | `{ "payload": { "playerId": "fQN_PbPgT5-FTTRzzK0nvQ" }, "enums": false }` |
 
-* Niveau (currentLevel)
+La réponse contient : `name`, `rosterUnit` (liste des persos), `skill` (niveau des compétences), `guildName`, `allyCode`, etc.
 
-* Gear (currentTier)
+<details>
+<summary>▶️ Exemple de réponse <code>/player</code></summary>
 
-* Niveau de relique (relic)
-
-* Historisation : chaque exécution ajoute un timestamp (date_maj) pour suivre la progression.
-
-* Possibilité de filtrer et d’afficher des personnages spécifiques pour un joueur.
-
-## Structure de la BDD
-
-Table **Joueur**
-
-| Colonne | Type        | Description                |
-| ------- | ----------- | -------------------------- |
-| id      | INT         | Identifiant auto-increment |
-| pseudo  | VARCHAR(50) | Nom du joueur              |
-
-Table **Personnage**
-
-| Colonne    | Type         | Description                                      |
-| ---------- | ------------ | ------------------------------------------------ |
-| id         | INT          | Identifiant auto-increment                       |
-| joueur\_id | INT          | Référence vers `joueur.id`                       |
-| nom        | VARCHAR(100) | Nom complet (`definitionId`)                     |
-| base\_id   | VARCHAR(100) | ID du personnage (`DISGUISEDCLONETROOPER`, etc.) |
-| etoiles    | INT          | Nombre d’étoiles                                 |
-| niveau     | INT          | Niveau du personnage                             |
-| gear       | INT          | Gear Tier                                        |
-| relic      | INT          | Niveau de relique si Gear 13                     |
-| date\_maj  | DATETIME     | Timestamp de l’insertion                         |
-
-### Configuration
-
-**Base de données**
-
-MySQL doit être installé et accessible (exemple local sur port 3333).
-Créer une base swgoh et les tables joueur et personnage comme indiqué ci-dessus.
-
-### Exemple de requête SQL pour un joueur sur 4 toons 
-
-```sql
-SELECT j.nom, p.base_id, p.etoiles, p.gear, p.relic, p.date_maj
-FROM personnage p
-JOIN joueur j ON p.joueur_id = j.id
-WHERE j.id = 36
-  AND p.base_id IN ('OPERATIVE', 'DISGUISEDCLONETROOPER', 'SCORCH', 'APPO');
+```json
+{
+  "name": "DarkVador",
+  "level": 85,
+  "allyCode": 123456789,
+  "playerId": "fQN_PbPgT5-FTTRzzK0nvQ",
+  "guildName": "Empire Galactique",
+  "rosterUnit": [
+    {
+      "definitionId": "BOSSNASS",
+      "skill": [
+        {"id": "leaderskill_BOSSNASS", "tier": 5},
+        {"id": "basicskill_BOSSNASS", "tier": 6}
+      ]
+    },
+    {
+      "definitionId": "GREATMOTHERS",
+      "skill": [
+        {"id": "leaderskill_GREATMOTHERS", "tier": 6},
+        {"id": "uniqueskill_GREATMOTHERS01", "tier": 5}
+      ]
+    }
+  ]
+}
 ```
 
-### Quelques requête SQL
+</details>
 
-```sql
-SELECT 
-    j.nom,
-    p250.base_id AS perso_2509,
-    p250.relic AS relic_2509,
-    p27.base_id AS perso_2709,
-    p27.relic AS relic_2709
-FROM personnage2709 p27
-JOIN joueur j ON p27.joueur_id = j.id
-LEFT JOIN personnage2509 p250 
-    ON p27.joueur_id = p250.joueur_id
-    AND p27.base_id = p250.base_id
-WHERE p27.base_id IN ('OPERATIVE', 'DISGUISEDCLONETROOPER', 'SCORCH', 'APPO')
-  AND p27.relic >= 9
-  AND (p250.relic IS NULL OR p250.relic < 9);
-  ```
+<details>
+<summary>▶️ Exemple en Java — récupérer les <code>playerId</code> d'une guilde</summary>
+
+```java
+JSONObject payloadGuild = new JSONObject().put("guildId", idGuilde);
+JSONObject bodyGuild = new JSONObject().put("payload", payloadGuild);
+
+HttpRequest requeteGuild = HttpRequest.newBuilder()
+        .uri(URI.create("http://localhost:3000/guild"))
+        .header("Content-Type", "application/json")
+        .POST(HttpRequest.BodyPublishers.ofString(bodyGuild.toString()))
+        .build();
+
+HttpResponse<String> reponseGuild = client.send(requeteGuild, HttpResponse.BodyHandlers.ofString());
+JSONArray membres = new JSONObject(reponseGuild.body())
+        .getJSONObject("guild")
+        .getJSONArray("member");
+
+for (int i = 0; i < membres.length(); i++) {
+    String playerId = membres.getJSONObject(i).getString("playerId");
+    System.out.println(playerId);
+}
+```
+
+</details>
+
+<details>
+<summary>▶️ Exemple en Java — récupérer le pseudo d'un joueur</summary>
+
+```java
+JSONObject payloadPlayer = new JSONObject().put("playerId", playerId);
+JSONObject bodyPlayer = new JSONObject().put("payload", payloadPlayer).put("enums", false);
+
+HttpRequest requetePlayer = HttpRequest.newBuilder()
+        .uri(URI.create("http://localhost:3000/player"))
+        .header("Content-Type", "application/json")
+        .POST(HttpRequest.BodyPublishers.ofString(bodyPlayer.toString()))
+        .build();
+
+HttpResponse<String> reponsePlayer = client.send(requetePlayer, HttpResponse.BodyHandlers.ofString());
+JSONObject jsonPlayer = new JSONObject(reponsePlayer.body());
+
+String pseudo = jsonPlayer.optString("name", "(inconnu)");
+System.out.println("Pseudo du joueur : " + pseudo);
+```
+
+</details>
+
+---
+
+## 🗄️ Ajout de suivi pour joueurs
+
+- Récupération des joueurs d'une guilde via l'API Comlink
+- Stockage dans une **BDD MySQL** locale
+- Récupération du roster pour chaque joueur : nom (`base_id`), étoiles (`currentRarity`), niveau (`currentLevel`), gear (`currentTier`), relique (`relic`)
+- **Historisation** : chaque exécution ajoute un `date_maj` pour suivre la progression
+- Filtrage et affichage ciblé par joueur / personnage
+
+### Structure de la BDD
+
+**Table `joueur`**
+
+| Colonne | Type | Description |
+|---|---|---|
+| `id` | INT | Identifiant auto-increment |
+| `pseudo` | VARCHAR(50) | Nom du joueur |
+
+**Table `personnage`**
+
+| Colonne | Type | Description |
+|---|---|---|
+| `id` | INT | Identifiant auto-increment |
+| `joueur_id` | INT | Référence vers `joueur.id` |
+| `nom` | VARCHAR(100) | Nom complet (`definitionId`) |
+| `base_id` | VARCHAR(100) | ID du personnage (`DISGUISEDCLONETROOPER`, etc.) |
+| `etoiles` | INT | Nombre d'étoiles |
+| `niveau` | INT | Niveau du personnage |
+| `gear` | INT | Gear Tier |
+| `relic` | INT | Niveau de relique si Gear 13 |
+| `date_maj` | DATETIME | Timestamp de l'insertion |
+
+> 🔧 MySQL doit être installé et accessible (ex. local sur le port `3333`). Créer une base `swgoh` avec les tables `joueur` et `personnage` ci-dessus.
+
+<details>
+<summary>▶️ Création des tables</summary>
+
 ```sql
 -- Création de la table joueur
 CREATE TABLE joueur (
@@ -423,6 +315,7 @@ CREATE TABLE joueur (
     guild_name VARCHAR(100)
 );
 ```
+
 ```sql
 -- Création de la table personnage
 CREATE TABLE personnage (
@@ -438,39 +331,34 @@ CREATE TABLE personnage (
     FOREIGN KEY (joueur_id) REFERENCES joueur(id)
 );
 ```
+
+</details>
+
+---
+
+## 📚 Quelques requêtes SQL
+
+<details>
+<summary>▶️ Voir toutes les requêtes utiles</summary>
+
+```sql
+-- Check d'inventaire pour un joueur sur une liste de toons
+SELECT j.nom, p.base_id, p.etoiles, p.gear, p.relic, p.date_maj
+FROM personnage p
+JOIN joueur j ON p.joueur_id = j.id
+WHERE j.id = 36
+  AND p.base_id IN ('OPERATIVE', 'DISGUISEDCLONETROOPER', 'SCORCH', 'APPO');
+```
+
 ```sql
 -- Check de perso JMMW r5
 SELECT j.nom, p.base_id, p.etoiles, p.gear, p.relic, p.date_maj
 FROM personnage p JOIN joueur j ON p.joueur_id = j.id
 WHERE p.base_id IN ('OPERATIVE', 'DISGUISEDCLONETROOPER', 'SCORCH', 'APPO', 'VANGUARDTEMPLEGUARD', 'DEPABILLABA', 'JEDIMASTERMACEWINDU') AND relic => 5;
 ```
+
 ```sql
--- Check d'évolution clone DS
-SELECT 
-    j.nom,
-    p250.base_id AS perso_2509,
-    p250.relic AS relic_2509,
-    p27.base_id AS perso_2709,
-    p27.relic AS relic_2709
-FROM personnage2709 p27
-JOIN joueur j ON p27.joueur_id = j.id
-LEFT JOIN personnage2509 p250 
-    ON p27.joueur_id = p250.joueur_id
-    AND p27.base_id = p250.base_id
-WHERE p27.base_id IN ('OPERATIVE', 'DISGUISEDCLONETROOPER', 'SCORCH', 'APPO')
-  AND p27.relic >= 9
-  AND (p250.relic IS NULL OR p250.relic < 9);
-```
-```sql
--- Check d'inventaire
-SELECT j.nom, p.base_id, p.etoiles, p.gear, p.relic, p.date_maj
-FROM personnage p
-JOIN joueur j ON p.joueur_id = j.id
-WHERE j.id = 36
-  AND p.base_id IN ('liste de perso');
-```
-```sql
--- Check pour pré requis guilde 
+-- Check pré-requis guilde
 SELECT 
     j.nom,
     p.base_id,
@@ -491,8 +379,27 @@ WHERE j.id = 17   -- ID du joueur
   )
 ORDER BY p.base_id;
 ```
+
 ```sql
---Check pour voir le up récent en relique
+-- Check d'évolution clone DS (comparaison entre deux dates de capture)
+SELECT 
+    j.nom,
+    p250.base_id AS perso_2509,
+    p250.relic AS relic_2509,
+    p27.base_id AS perso_2709,
+    p27.relic AS relic_2709
+FROM personnage2709 p27
+JOIN joueur j ON p27.joueur_id = j.id
+LEFT JOIN personnage2509 p250 
+    ON p27.joueur_id = p250.joueur_id
+    AND p27.base_id = p250.base_id
+WHERE p27.base_id IN ('OPERATIVE', 'DISGUISEDCLONETROOPER', 'SCORCH', 'APPO')
+  AND p27.relic >= 9
+  AND (p250.relic IS NULL OR p250.relic < 9);
+```
+
+```sql
+-- Check du up récent en relique (gear 13 nouvellement atteint)
 SELECT 
     j.nom,
     p250.base_id AS perso_2509,
@@ -507,4 +414,13 @@ LEFT JOIN personnage2509 p250
 WHERE p06.gear = 13
   AND (p250.gear IS NULL OR p250.gear < p06.gear);
 ```
-  
+
+</details>
+
+---
+
+<div align="center">
+
+📄 **Documentation complète :** [Spécification Fonctionnelle Détaillée](./SFD_SWGOH_Comlink_Java_Client.docx)
+
+</div>
