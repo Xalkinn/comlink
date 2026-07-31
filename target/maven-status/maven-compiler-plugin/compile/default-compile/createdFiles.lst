@@ -10,6 +10,7 @@ swgoh\comlink\ComlinkGuilde.class
 personnageOmicron\AbilitiesSabine.class
 personnageOmicron\AbilitiesEmbo.class
 personnageOmicron\AbilitiesHera.class
+utils\DatabaseInitializer.class
 lancement\ComptageOmicrons.class
 personnageOmicron\AbilitiesGrandInquisitor.class
 personnageOmicron\AbilitiesMaraJade.class

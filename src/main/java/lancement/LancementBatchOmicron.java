@@ -2,6 +2,7 @@ package lancement;
 
 import java.util.List;
 
+import dao.OmicronDAO;
 import export.CsvExport;
 import personnageOmicron.AbilitiesBossNass;
 import personnageOmicron.AbilitiesBrutus;
@@ -30,6 +31,7 @@ import personnageOmicron.AbilitiesTrench;
 import personnageOmicron.AbilitiesWampa;
 import utils.BatchStep;
 import utils.ConsoleUtils;
+import utils.DatabaseInitializer;
 
 public class LancementBatchOmicron {
 
@@ -39,7 +41,9 @@ public class LancementBatchOmicron {
         System.out.println("        Batch Omicron");
         System.out.println("================================");
         System.out.println();
-
+        System.out.println("Vérification de la base de données...");
+        DatabaseInitializer.initialiser();
+        System.out.println("Base de données prête.");
         System.out.println("Connexion à Comlink...");
         System.out.println("Récupération des données de la guilde...");
         System.out.println("Obtention des omicrons en cours...");
