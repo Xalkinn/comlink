@@ -152,7 +152,8 @@
 		                    <configuration>
 		                        <transformers>
 		                            <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
-		                                <mainClass>lancement.MainApplication</mainClass>
+		                                <!-- <mainClass>lancement.MainApplication</mainClass>-->
+		                                <mainClass>lancement.LancementBatchOmicron</mainClass>
 		                            </transformer>
 		                        </transformers>
 		                    </configuration>

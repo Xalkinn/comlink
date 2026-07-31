@@ -11,5 +11,7 @@ public interface OmicronDAO {
     void deleteByPlayer(String playerId);
 
     List<Omicron> findByPlayer(String playerId);
+    
+    List<Omicron> findAll();
 
 }

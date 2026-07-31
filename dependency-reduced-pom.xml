@@ -87,7 +87,7 @@
               <configuration>
                 <transformers>
                   <transformer>
-                    <mainClass>lancement.MainApplication</mainClass>
+                    <mainClass>lancement.LancementBatchOmicron</mainClass>
                   </transformer>
                 </transformers>
               </configuration>

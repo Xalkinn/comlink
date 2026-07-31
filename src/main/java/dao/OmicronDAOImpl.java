@@ -99,5 +99,41 @@ public class OmicronDAOImpl implements OmicronDAO {
         }
         return liste;
     }
+    
+    @Override
+    public List<Omicron> findAll() {
+
+        List<Omicron> liste = new ArrayList<>();
+
+        String sql = """
+                SELECT *
+                FROM omicron
+                ORDER BY nom_joueur, personnage
+                """;
+
+        try (Connection con = DatabaseManager.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+
+            while (rs.next()) {
+
+                Omicron o = new Omicron();
+
+                o.setId(rs.getInt("id"));
+                o.setPlayerId(rs.getString("joueur_id"));
+                o.setNomJoueur(rs.getString("nom_joueur"));
+                o.setPersonnage(rs.getString("personnage"));
+                o.setTypeCapacite(rs.getString("type_capacite"));
+                o.setActif(rs.getBoolean("actif"));
+
+                liste.add(o);
+            }
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return liste;
+    }
 
 }

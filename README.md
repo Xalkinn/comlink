@@ -11,12 +11,11 @@ via l'API locale [swgoh-comlink](https://github.com/swgoh-utils/swgoh-comlink)
 
 ## 📌 En un coup d'œil
 
-| | |
-|---|---|
-| 🧑‍🤝‍🧑 | Liste les membres d'une guilde et leurs `playerId` |
 | 🧬 | Vérifie les **omicrons** de personnages clés (Boss Nass, Great Mothers…) |
+| 📊 | Génère un export **CSV des Omicrons détectés** compatible Excel / LibreOffice |
 | 💎 | Calcule le **matériel de relique** requis (R0 → R9), multi-personnages |
 | 🗃️ | **Historise** la progression des joueurs en base MySQL |
+| 🏗️ | Architecture DAO pour la gestion des données |
 | ⚡ | Traitements **parallélisés** sur l'ensemble de la guilde |
 
 > 📄 Pour le détail complet des exigences et de l'architecture, voir la **[Spécification Fonctionnelle Détaillée (SFD)](./SFD_SWGOH_Comlink_Java_Client.docx)**.
@@ -30,6 +29,7 @@ via l'API locale [swgoh-comlink](https://github.com/swgoh-utils/swgoh-comlink)
 - [💎 Comptage matériel de relique](#-comptage-niveaux-relique)
 - [🧪 Tester l'API avec Postman](#-tester-lapi-avec-postman)
 - [🧬 Vérification des omicrons](#-package-personnageomicron)
+- [🚀 Batch Omicron & Export CSV](#-batch-omicron--export-csv)
 - [🗄️ Suivi des joueurs & base de données](#️-ajout-de-suivi-pour-joueurs)
 - [📚 Requêtes SQL utiles](#-quelques-requêtes-sql)
 
@@ -125,6 +125,20 @@ Une classe par personnage suivi (`AbilitiesBossNass`, `AbilitiesCalKestis`, `Abi
 | `JoueursGuilde.java` | Récupère les `playerId` des membres |
 | `PseudosGuilde.java` | Associe pseudos ↔ `playerId` |
 
+### 🗄️ Package `dao`
+
+La couche DAO permet de séparer la logique métier de l'accès aux données.
+
+DAO disponibles :
+
+| Classe | Rôle |
+|---|---|
+| `JoueurDAO` | Gestion des joueurs |
+| `PersonnageDAO` | Gestion des personnages |
+| `OmicronDAO` | Gestion des Omicrons |
+| `DatabaseManager` | Gestion des connexions MySQL |
+
+
 ### ✅ Ce que le projet permet de faire
 
 - Lister tous les membres d'une guilde avec `playerId` et pseudos
@@ -133,6 +147,7 @@ Une classe par personnage suivi (`AbilitiesBossNass`, `AbilitiesCalKestis`, `Abi
 - Exécuter les vérifications **en parallèle** pour accélérer le traitement
 
 ---
+
 
 ## 💎 Comptage Niveaux Relique
 
@@ -305,6 +320,80 @@ System.out.println("Pseudo du joueur : " + pseudo);
 </details>
 
 ---
+
+
+## 🚀 Batch Omicron & Export CSV
+
+Le batch Omicron permet d'automatiser la récupération des Omicrons de l'ensemble des joueurs suivis.
+
+Le traitement réalise :
+
+1. Connexion à l'API locale SWGOH Comlink
+2. Récupération des joueurs de la guilde
+3. Analyse des capacités Omicron disponibles
+4. Enregistrement dans la base MySQL
+5. Génération d'un fichier CSV exploitable
+
+### Architecture du batch
+
+Le lancement est centralisé dans :
+lancement/
+└── LancementBatchOmicron.java
+
+Chaque traitement Omicron est encapsulé dans un `BatchStep` :
+BatchStep
+├── Boss Nass
+├── Sabine
+├── Syndulla
+├── Great Mothers
+├── Hera
+├── Wampa
+└── ...
+
+Cette approche permet :
+- d'ajouter facilement de nouveaux personnages;
+- d'afficher la progression du batch;
+- de gérer silencieusement les logs internes.
+
+Exemple d'exécution :
+
+```
+================================
+Batch Omicron
+
+Connexion à Comlink...
+Obtention des omicrons...
+
+[1/25] Boss Nass...
+[1/25] Boss Nass terminé.
+
+[2/25] Sabine...
+[2/25] Sabine terminé.
+
+Export du CSV...
+
+================================
+Batch terminé !
+Le fichier Omicrons.csv a été créé.
+```
+
+## 📄 Export CSV
+
+Après exécution du batch, un fichier est généré : "Omicrons.csv"
+
+Le fichier est compatible avec :
+
+- Microsoft Excel
+- LibreOffice Calc
+- Google Sheets
+
+Exemple de données exportées :
+
+| Joueur | Personnage | Type Omicron | Actif |
+|---|---|---|---|
+| Joueur1 | Boss Nass | Leader | Oui |
+| Joueur2 | Hera | Unique | Oui |
+
 
 ## 🗄️ Ajout de suivi pour joueurs
 
@@ -489,6 +578,19 @@ CREATE TABLE omicron (
     actif BOOLEAN,
     date_maj DATETIME DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (joueur_id) REFERENCES joueur(id)
+);
+```
+OU (A mettre à jour)
+
+```sql
+--CREATE TABLE omicron (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    joueur_id VARCHAR(100),
+    nom_joueur VARCHAR(100),
+    personnage VARCHAR(100),
+    type_capacite VARCHAR(100),
+    actif BOOLEAN,
+    date_maj DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 ```
 
