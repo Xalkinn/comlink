@@ -113,8 +113,9 @@ services:
     environment:
       MYSQL_ROOT_PASSWORD: root
       MYSQL_DATABASE: swgoh
-      MYSQL_USER: swgoh
-      MYSQL_PASSWORD: swgoh
+      # Selon l'utilisation mais peu importe
+      # MYSQL_USER: swgoh
+      # MYSQL_PASSWORD: swgoh
 
     ports:
       - "3333:3306"
