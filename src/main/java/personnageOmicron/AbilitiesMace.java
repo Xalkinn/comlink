@@ -11,6 +11,10 @@ import java.util.concurrent.TimeUnit;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import dao.OmicronDAO;
+import dao.OmicronDAOImpl;
+import swgoh.comlink.Omicron;
+
 public class AbilitiesMace {
 	public static void main(String[] args) {
         String idGuilde = "PzZXMmXISCG8tP9Blinblw"; // ⚡ Remplacer par ton vrai guildId
@@ -84,7 +88,16 @@ public class AbilitiesMace {
                                     int tier = skill.optInt("tier", -1);
 
                                     if (skillId.equals("uniqueskill_MACEWINDU02")) {
-                                        uniqueTier6 = (tier == 7);
+                                    	OmicronDAO dao = new OmicronDAOImpl();
+                                        String typeCapacite = "UNIQUE";                	
+                                        Omicron resultat = new Omicron(
+                                        		playerId,
+                                        		pseudo,
+                                        		"MACE WINDU",
+                                        		typeCapacite,
+                                        		tier == 7);
+                                        dao.insert(resultat);
+                                    	uniqueTier6 = (tier == 7);
                                     } 
                                     // ---- Filtrer uniquement different de 6 ----
                                     if (skillId.equals("uniqueskill_MACEWINDU02") && tier != 7) {

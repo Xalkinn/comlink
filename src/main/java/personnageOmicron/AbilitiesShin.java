@@ -11,6 +11,10 @@ import java.util.concurrent.TimeUnit;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import dao.OmicronDAO;
+import dao.OmicronDAOImpl;
+import swgoh.comlink.Omicron;
+
 public class AbilitiesShin {
 	public static void main(String[] args) {
         String idGuilde = "PzZXMmXISCG8tP9Blinblw"; // ⚡ Remplacer par ton vrai guildId
@@ -86,7 +90,16 @@ public class AbilitiesShin {
                                     int tier = skill.optInt("tier", -1);
 
                                     if (skillId.equals("uniqueskill_SHINHATI01")) {
-                                        basiqueuniqueTier6 = (tier == 6);
+                                    	OmicronDAO dao = new OmicronDAOImpl();
+                                        String typeCapacite = "UNIQUE";                	
+                                        Omicron resultat = new Omicron(
+                                        		playerId,
+                                        		pseudo,
+                                        		"SHIN HATI",
+                                        		typeCapacite,
+                                        		tier == 6);
+                                        dao.insert(resultat);
+                                    	basiqueuniqueTier6 = (tier == 6);
                                     }
                                     // ---- Filtrer uniquement different de 6 ----
                                     if (skillId.equals("uniqueskill_SHINHATI01") && tier != 6) {

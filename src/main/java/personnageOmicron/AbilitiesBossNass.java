@@ -11,6 +11,10 @@ import java.util.concurrent.TimeUnit;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import dao.OmicronDAO;
+import dao.OmicronDAOImpl;
+import swgoh.comlink.Omicron;
+
 public class AbilitiesBossNass {
     public static void main(String[] args) {
         String idGuilde = "PzZXMmXISCG8tP9Blinblw"; // ⚡ Remplacer par ton vrai guildId
@@ -83,7 +87,16 @@ public class AbilitiesBossNass {
                                     String skillId = skill.optString("id");
                                     int tier = skill.optInt("tier", -1);
                                     if (skillId.equals("leaderskill_BOSSNASS")) {
-                                        uniqueTier6 = (tier == 6);
+                                    	OmicronDAO dao = new OmicronDAOImpl();
+                                        String typeCapacite = "LEADER";                	
+                                        Omicron resultat = new Omicron(
+                                        		playerId,
+                                        		pseudo,
+                                        		"BOSS NASS",
+                                        		typeCapacite,
+                                        		tier == 6);
+                                        dao.insert(resultat);
+                                    	uniqueTier6 = (tier == 6);
                                     }
                                     // ---- Filtrer uniquement different de 6 ----                                  
                                     if (skillId.equals("leaderskill_BOSSNASS") && tier != 6) {

@@ -11,6 +11,10 @@ import java.util.concurrent.TimeUnit;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import dao.OmicronDAO;
+import dao.OmicronDAOImpl;
+import swgoh.comlink.Omicron;
+
 public class AbilitiesHera {
 	public static void main(String[] args) {
         String idGuilde = "PzZXMmXISCG8tP9Blinblw"; // ⚡ Remplacer par ton vrai guildId
@@ -84,7 +88,16 @@ public class AbilitiesHera {
                                     int tier = skill.optInt("tier", -1);
 
                                     if (skillId.equals("leaderskill_HERASYNDULLAS3")) {
-                                        uniqueTier6 = (tier == 7);
+                                    	OmicronDAO dao = new OmicronDAOImpl();
+                                        String typeCapacite = "LEADER";                	
+                                        Omicron resultat = new Omicron(
+                                        		playerId,
+                                        		pseudo,
+                                        		"HERA SYNDULLA",
+                                        		typeCapacite,
+                                        		tier == 7);
+                                        dao.insert(resultat);
+                                    	uniqueTier6 = (tier == 7);
                                     } 
                                     // ---- Filtrer uniquement different de 6 ----
                                     if (skillId.equals("leaderskill_HERASYNDULLAS3") && tier != 7) {

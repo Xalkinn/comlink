@@ -102,7 +102,7 @@ public class AbilitiesWampa {
                                         Omicron resultat = new Omicron(
                                         		playerId,
                                         		pseudo,
-                                        		"WAMPA02",
+                                        		"WAMPA",
                                         		typeCapacite,
                                         		tier == 7);
                                         dao.insert(resultat);

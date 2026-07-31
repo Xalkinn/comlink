@@ -15,7 +15,9 @@ public class Omicron {
 	    LEADER,
 	    UNIQUE,
 	    SPECIALE,
-	    BASIQUE
+	    BASIQUE,
+	    SPECIALE_1,
+	    SPECIALE_2
 	}
 
 

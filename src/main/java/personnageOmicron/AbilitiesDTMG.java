@@ -11,6 +11,10 @@ import java.util.concurrent.TimeUnit;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import dao.OmicronDAO;
+import dao.OmicronDAOImpl;
+import swgoh.comlink.Omicron;
+
 public class AbilitiesDTMG {
 	public static void main(String[] args) {
         String idGuilde = "PzZXMmXISCG8tP9Blinblw"; // ⚡ Remplacer par ton vrai guildId
@@ -86,9 +90,27 @@ public class AbilitiesDTMG {
                                     int tier = skill.optInt("tier", -1);
 
                                     if (skillId.equals("leaderskill_MOFFGIDEONS3")) {
-                                        leaderTier6 = (tier == 7);
+                                    	OmicronDAO dao = new OmicronDAOImpl();
+                                        String typeCapacite = "LEADER";                	
+                                        Omicron resultat = new Omicron(
+                                        		playerId,
+                                        		pseudo,
+                                        		"DTMG",
+                                        		typeCapacite,
+                                        		tier == 7);
+                                        dao.insert(resultat);
+                                    	leaderTier6 = (tier == 7);
                                     } else if (skillId.equals("uniqueskill_MOFFGIDEONS301")) {
-                                        uniqueTier6 = (tier == 7);
+                                    	OmicronDAO dao = new OmicronDAOImpl();
+                                        String typeCapacite = "UNIQUE";                	
+                                        Omicron resultat = new Omicron(
+                                        		playerId,
+                                        		pseudo,
+                                        		"DTMG",
+                                        		typeCapacite,
+                                        		tier == 7);
+                                        dao.insert(resultat);
+                                    	uniqueTier6 = (tier == 7);
                                     }
                                     // ---- Filtrer uniquement different de 6 ----
                                     if (skillId.equals("uniqueskill_MOFFGIDEONS301") && tier != 7) {
