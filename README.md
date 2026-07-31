@@ -11,6 +11,8 @@ via l'API locale [swgoh-comlink](https://github.com/swgoh-utils/swgoh-comlink)
 
 ## 📌 En un coup d'œil
 
+| | |
+|---|---|
 | 🧬 | Vérifie les **omicrons** de personnages clés (Boss Nass, Great Mothers…) |
 | 📊 | Génère un export **CSV des Omicrons détectés** compatible Excel / LibreOffice |
 | 💎 | Calcule le **matériel de relique** requis (R0 → R9), multi-personnages |
@@ -24,22 +26,28 @@ via l'API locale [swgoh-comlink](https://github.com/swgoh-utils/swgoh-comlink)
 
 ## 📑 Sommaire
 
-- [⚙️ Installation et lancement du serveur](#️-installation-et-lancement-du-serveur-api)
+- [⚙️ Installation & Prérequis](#️-installation--prérequis)
+  - [🔌 Serveur swgoh-comlink](#-serveur-swgoh-comlink)
+  - [🐳 Base de données MySQL avec Docker](#-base-de-données-mysql-avec-docker)
 - [🗂️ Structure du code](#️-structure-du-code)
 - [💎 Comptage matériel de relique](#-comptage-niveaux-relique)
-- [🧪 Tester l'API avec Postman](#-tester-lapi-avec-postman)
-- [🧬 Vérification des omicrons](#-package-personnageomicron)
 - [🚀 Batch Omicron & Export CSV](#-batch-omicron--export-csv)
-- [🗄️ Suivi des joueurs & base de données](#️-ajout-de-suivi-pour-joueurs)
-- [📚 Requêtes SQL utiles](#-quelques-requêtes-sql)
+- [🗄️ Suivi des joueurs & Omicrons](#️-suivi-des-joueurs--omicrons)
+- [📎 Référence technique](#-référence-technique)
+  - [🧪 Tester l'API avec Postman](#-tester-lapi-avec-postman)
+  - [📚 Requêtes SQL utiles](#-quelques-requêtes-sql)
 
 ---
 
-## ⚙️ Installation et lancement du serveur API
+## ⚙️ Installation & Prérequis
 
-Deux méthodes possibles pour faire tourner le serveur swgoh-comlink en local. La méthode Docker est recommandée : plus stable, elle évite les soucis rencontrés avec certains builds de l'exécutable `pkg` (ex. erreur `V8 rejected the bytecode cache`).
+Deux briques à avoir démarrées avant de lancer l'application : le serveur **swgoh-comlink** (accès aux données du jeu) et la base **MySQL** (stockage/suivi).
 
-### 🐳 Option recommandée — Docker
+### 🔌 Serveur swgoh-comlink
+
+Deux méthodes possibles pour faire tourner le serveur en local. La méthode Docker est recommandée : plus stable, elle évite les soucis rencontrés avec certains builds de l'exécutable `pkg` (ex. erreur `V8 rejected the bytecode cache`).
+
+#### 🐳 Option recommandée — Docker
 
 1. Installez [Docker Desktop](https://www.docker.com/products/docker-desktop/) (active WSL2 si demandé lors de l'installation, sous Windows).
 2. Récupérez l'image :
@@ -74,7 +82,7 @@ docker rm -f swgoh-comlink     # supprimer le conteneur (repartir de zéro)
 
 </details>
 
-### 💾 Option alternative — exécutable Windows
+#### 💾 Option alternative — exécutable Windows
 
 1. Téléchargez `swgoh-comlink-x.x.x.exe` → [releases GitHub](https://github.com/swgoh-utils/swgoh-comlink/releases)
 2. Lancez le serveur local :
@@ -87,6 +95,114 @@ swgoh-comlink-3.2.0.exe --name APIswgoh --port 3000
 
 Dans les deux cas, le serveur écoute sur `http://localhost:3000` et fait le lien avec les serveurs du jeu.
 
+### 🐳 Base de données MySQL avec Docker
+
+Afin de rendre le projet entièrement portable, la base de données MySQL est exécutée dans un conteneur Docker accompagné de phpMyAdmin.
+
+**Prérequis :** Docker Desktop installé, Docker Engine démarré.
+
+**docker-compose.yml**
+
+```yaml
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: swgoh_mysql
+    restart: unless-stopped
+
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: swgoh
+      MYSQL_USER: swgoh
+      MYSQL_PASSWORD: swgoh
+
+    ports:
+      - "3333:3306"
+
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: swgoh_phpmyadmin
+    restart: unless-stopped
+
+    depends_on:
+      - mysql
+
+    environment:
+      PMA_HOST: mysql
+      PMA_PORT: 3306
+
+    ports:
+      - "8080:80"
+
+volumes:
+  mysql_data:
+```
+
+**Premier démarrage**, depuis le dossier contenant le fichier `docker-compose.yml` :
+
+```bash
+docker compose up -d
+```
+
+Vérifier que les conteneurs sont bien démarrés :
+
+```bash
+docker ps
+```
+
+Vous devez obtenir au minimum :
+
+```text
+swgoh_mysql
+swgoh_phpmyadmin
+```
+
+**Accès à phpMyAdmin** — ouvrir `http://localhost:8080`. Connexion :
+
+| Champ | Valeur |
+|-------|--------|
+| Serveur | mysql |
+| Utilisateur | root |
+| Mot de passe | root |
+
+ou
+
+| Champ | Valeur |
+|-------|--------|
+| Serveur | mysql |
+| Utilisateur | swgoh |
+| Mot de passe | swgoh |
+
+**Connexion depuis Java**
+
+```text
+URL          : jdbc:mysql://127.0.0.1:3333/swgoh?serverTimezone=UTC&useSSL=false&allowPublicKeyRetrieval=true
+Utilisateur  : root
+Mot de passe : root
+```
+
+> ⚠️ Le code utilise actuellement le compte `root` du conteneur MySQL (voir `DatabaseManager.java`), pas le compte applicatif `swgoh` créé par le `docker-compose.yml`. Si tu préfères basculer sur `swgoh` / `swgoh` (meilleure pratique — éviter `root` en dur dans le code), il faudra mettre à jour `USER`/`PASSWORD` dans `DatabaseManager.java` en conséquence.
+
+<details>
+<summary>▶️ Commandes Docker utiles</summary>
+
+```bash
+docker compose up -d          # démarrer
+docker compose stop           # arrêter
+docker compose start          # redémarrer
+docker compose down           # supprimer les conteneurs
+docker compose down -v        # supprimer également les données
+docker logs swgoh_mysql       # consulter les logs MySQL
+docker ps                     # voir les conteneurs actifs
+```
+
+</details>
+
+> 💡 Les données sont conservées dans un volume Docker (`mysql_data`). Elles persistent même après un redémarrage du PC ou un `docker compose down`.
+
 ---
 
 ## 🗂️ Structure du code
@@ -95,8 +211,9 @@ Dans les deux cas, le serveur écoute sur `http://localhost:3000` et fait le lie
 src/main/java/
 ├── lancement/            🚀 Menu principal & points d'entrée
 ├── personnageOmicron/    🧬 Vérification des omicrons, un fichier par personnage
-├── dao/                  🗄️ Accès base de données (joueurs, personnages)
-├── utils/                🛠️ Fonctions transverses (appels HTTP…)
+├── dao/                  🗄️ Accès base de données (joueurs, personnages, omicrons)
+├── utils/                🛠️ Batch (BatchStep, ConsoleUtils) & init BDD
+├── export/               📤 Export CSV des omicrons
 ├── relique/              💎 Calcul du matériel de relique
 └── swgoh/comlink/        🔌 Client de communication avec le serveur Comlink
 ```
@@ -111,10 +228,11 @@ src/main/java/
 | `ComptageOmicronListe2.java` | Vérifie les omicrons — liste secondaire |
 | `ListeMembresGuilde.java` | Affiche les membres d'une guilde + `playerId` |
 | `UpdateAllRosters.java` | Met à jour les rosters de tous les joueurs suivis |
+| `LancementBatchOmicron.java` | Lance le batch complet de vérification des omicrons + export CSV |
 
 ### 🧬 Package `personnageOmicron`
 
-Une classe par personnage suivi (`AbilitiesBossNass`, `AbilitiesCalKestis`, `AbilitiesGreatMothers`, `AbilitiesSabine`, `AbilitiesDroideka`, `AbilitiesFulcrum`, `AbilitiesJuhani`, `AbilitiesKelleranBeq`, `AbilitiesMaraJade`, `AbilitiesMasterQuiGon`, `AbilitiesSyndulla`, …), chacune indiquant si les compétences importantes (leaderskill, uniqueskill…) sont au niveau attendu (tier 6 en général).
+Une classe par personnage suivi (`AbilitiesBossNass`, `AbilitiesCalKestis`, `AbilitiesGreatMothers`, `AbilitiesSabine`, `AbilitiesDroideka`, `AbilitiesFulcrum`, `AbilitiesJuhani`, `AbilitiesKelleranBeq`, `AbilitiesMaraJade`, `AbilitiesMasterQuiGon`, `AbilitiesSyndulla`, `AbilitiesTrench`, `AbilitiesWampa`, …), chacune indiquant si les compétences importantes (leaderskill, uniqueskill…) sont au niveau attendu (tier 6 en général).
 
 ### 🔌 Package `swgoh.comlink`
 
@@ -124,30 +242,42 @@ Une classe par personnage suivi (`AbilitiesBossNass`, `AbilitiesCalKestis`, `Abi
 | `ComlinkGuilde.java` | Appels `/guild` → données de guilde |
 | `JoueursGuilde.java` | Récupère les `playerId` des membres |
 | `PseudosGuilde.java` | Associe pseudos ↔ `playerId` |
+| `Omicron.java` | Modèle représentant le résultat d'une vérification d'omicron |
 
 ### 🗄️ Package `dao`
 
-La couche DAO permet de séparer la logique métier de l'accès aux données.
-
-DAO disponibles :
+La couche DAO sépare la logique métier de l'accès aux données.
 
 | Classe | Rôle |
 |---|---|
+| `DatabaseManager` | Gestion des connexions MySQL |
 | `JoueurDAO` | Gestion des joueurs |
 | `PersonnageDAO` | Gestion des personnages |
-| `OmicronDAO` | Gestion des Omicrons |
-| `DatabaseManager` | Gestion des connexions MySQL |
+| `OmicronDAO` | Gestion des Omicrons (insertion/upsert, suppression, lecture par joueur ou globale) |
 
+### 🛠️ Package `utils`
+
+| Classe | Rôle |
+|---|---|
+| `BatchStep.java` | Représente une étape nommée du batch (nom + action `Runnable`) |
+| `ConsoleUtils.java` | Exécute un `BatchStep` en affichant `[n/total] Nom...` / `terminé.`, tout en masquant temporairement les logs internes de l'étape |
+| `DatabaseInitializer.java` | Crée automatiquement la table `omicron` au démarrage si elle n'existe pas (`CREATE TABLE IF NOT EXISTS`) |
+
+### 📤 Package `export`
+
+| Classe | Rôle |
+|---|---|
+| `CsvExport.java` | Exporte l'ensemble des omicrons enregistrés (`OmicronDAO.findAll()`) vers `Omicrons.csv`, au format point-virgule (`;`), compatible Excel FR |
 
 ### ✅ Ce que le projet permet de faire
 
 - Lister tous les membres d'une guilde avec `playerId` et pseudos
 - Analyser les compétences d'un personnage précis pour tous les membres
-- Vérifier si les omicrons sont bien appliqués
+- Vérifier si les omicrons sont bien appliqués, et les historiser en base
+- Exporter les résultats en CSV pour Excel / LibreOffice / Google Sheets
 - Exécuter les vérifications **en parallèle** pour accélérer le traitement
 
 ---
-
 
 ## 💎 Comptage Niveaux Relique
 
@@ -220,9 +350,200 @@ Fin du programme. À bientôt !
 
 ---
 
-## 🧪 Tester l'API avec Postman
+## 🚀 Batch Omicron & Export CSV
 
-### 1️⃣ Requêtes `guild`
+Le batch Omicron permet d'automatiser la récupération des omicrons de l'ensemble des joueurs suivis.
+
+Le traitement réalise, dans l'ordre :
+
+1. Connexion à l'API locale SWGOH Comlink
+2. Récupération des joueurs de la guilde
+3. Analyse des capacités omicron disponibles
+4. Enregistrement dans la base MySQL
+5. Génération d'un fichier CSV exploitable
+
+### Architecture du batch
+
+Le lancement est centralisé dans :
+
+```text
+lancement/
+└── LancementBatchOmicron.java
+```
+
+Chaque traitement omicron est encapsulé dans un `utils.BatchStep` (nom + action), exécuté via `utils.ConsoleUtils.executerBatchStep()` :
+
+```text
+BatchStep
+├── Boss Nass
+├── Sabine
+├── Syndulla
+├── Great Mothers
+├── Hera
+├── Wampa
+└── ...
+```
+
+`ConsoleUtils` masque temporairement les logs internes de chaque étape (`System.out` coupé pendant l'exécution) pour n'afficher que la progression `[n/total] Nom... terminé.` — l'export final passe par `export.CsvExport`, qui lit tous les omicrons enregistrés via `OmicronDAO.findAll()`.
+
+Cette approche permet :
+- d'ajouter facilement de nouveaux personnages ;
+- d'afficher une progression propre du batch, sans bruit de logs ;
+- de garder l'export découplé du reste (un seul point d'accès en base via le DAO).
+
+<details>
+<summary>▶️ Exemple d'exécution</summary>
+
+```text
+================================
+Batch Omicron
+
+Connexion à Comlink...
+Obtention des omicrons...
+
+[1/25] Boss Nass...
+[1/25] Boss Nass terminé.
+
+[2/25] Sabine...
+[2/25] Sabine terminé.
+
+Export du CSV...
+
+================================
+Batch terminé !
+Le fichier Omicrons.csv a été créé.
+```
+
+</details>
+
+### 📄 Export CSV
+
+Après exécution du batch (ou à l'appel de `CsvExport.exporter()`), un fichier `Omicrons.csv` est généré à la racine du projet, au format **point-virgule** (`;` — compatible Excel FR par défaut) :
+
+```text
+Nom Joueur;Personnage;Type capacité;Actif
+```
+
+Compatible avec Microsoft Excel, LibreOffice Calc et Google Sheets.
+
+**Exemple de données exportées :**
+
+| Nom Joueur | Personnage | Type capacité | Actif |
+|---|---|---|---|
+| Joueur1 | Boss Nass | LEADER | Oui |
+| Joueur2 | Hera | UNIQUE | Oui |
+
+---
+
+## 🗄️ Suivi des joueurs & Omicrons
+
+- Récupération des joueurs d'une guilde via l'API Comlink
+- Stockage dans une **BDD MySQL** locale
+- Récupération du roster pour chaque joueur : nom (`base_id`), étoiles (`currentRarity`), niveau (`currentLevel`), gear (`currentTier`), relique (`relic`)
+- **Historisation** : chaque exécution ajoute un `date_maj` pour suivre la progression
+- Filtrage et affichage ciblé par joueur / personnage
+
+### Structure de la BDD
+
+**Table `joueur`**
+
+| Colonne | Type | Description |
+|---|---|---|
+| `id` | INT | Identifiant auto-increment |
+| `player_id` | VARCHAR(50) | Identifiant Comlink du joueur |
+| `nom` | VARCHAR(100) | Pseudo du joueur |
+| `ally_code` | VARCHAR(20) | Code allié |
+| `guilde` | VARCHAR(100) | Nom de la guilde |
+
+**Table `personnage`**
+
+| Colonne | Type | Description |
+|---|---|---|
+| `id` | INT | Identifiant auto-increment |
+| `joueur_id` | INT | Référence vers `joueur.id` |
+| `nom` | VARCHAR(100) | Nom complet (`definitionId`) |
+| `base_id` | VARCHAR(100) | ID du personnage (`DISGUISEDCLONETROOPER`, etc.) |
+| `etoiles` | INT | Nombre d'étoiles |
+| `niveau` | INT | Niveau du personnage |
+| `gear` | INT | Gear Tier |
+| `relic` | INT | Niveau de relique si Gear 13 |
+| `date_maj` / `date_capture` | DATETIME | Timestamp de l'insertion |
+
+**Table `omicron`**
+
+> ⚙️ Cette table est créée **automatiquement au démarrage** de l'application par `DatabaseInitializer.initialiser()` (`CREATE TABLE IF NOT EXISTS`) — pas besoin de la créer manuellement.
+
+| Colonne | Type | Description |
+|---|---|---|
+| `id` | INT | Identifiant auto-increment |
+| `joueur_id` | VARCHAR(100) | Identifiant Comlink du joueur |
+| `nom_joueur` | VARCHAR(100) | Pseudo du joueur (dénormalisé pour lecture rapide) |
+| `personnage` | VARCHAR(100) | Personnage concerné (ex. `MASTERQUIGON`) |
+| `type_capacite` | ENUM | `LEADER`, `UNIQUE`, `SPECIALE`, `SPECIALE_1` ou `SPECIALE_2` (plusieurs valeurs pour les personnages ayant plus d'une capacité spéciale à omicron) |
+| `actif` | BOOLEAN | Omicron au niveau attendu (tier 6) ou non |
+| `date_maj` | DATETIME | Timestamp de la dernière mise à jour |
+
+Contrainte `UNIQUE KEY (joueur_id, personnage, type_capacite)` : permet l'upsert (`INSERT ... ON DUPLICATE KEY UPDATE`) utilisé par `OmicronDAOImpl`, pour ne jamais dupliquer une ligne joueur/personnage/capacité.
+
+> 🔧 MySQL doit être accessible sur le port `3333` (voir section Installation ci-dessus). Base `swgoh`, tables `joueur`, `personnage` (à créer manuellement, voir ci-dessous) et `omicron` (auto-créée).
+
+<details>
+<summary>▶️ Création des tables <code>joueur</code> et <code>personnage</code></summary>
+
+```sql
+-- Table joueur
+CREATE TABLE joueur (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    player_id VARCHAR(50) UNIQUE NOT NULL,
+    nom VARCHAR(100) NOT NULL,
+    ally_code VARCHAR(20),
+    guilde VARCHAR(100)
+);
+```
+
+```sql
+-- Table personnage
+CREATE TABLE personnage (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    joueur_id INT NOT NULL,
+    base_id VARCHAR(100) NOT NULL,   -- ex : DISGUISEDCLONETROOPER
+    etoiles INT NOT NULL,            -- currentRarity
+    niveau INT NOT NULL,             -- currentLevel
+    gear INT NOT NULL,               -- currentTier
+    nom VARCHAR(100) NOT NULL,
+    relic INT DEFAULT 0,             -- relic.currentTier si gear = 13
+    date_capture DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (joueur_id) REFERENCES joueur(id)
+);
+```
+
+<details>
+<summary>▶️ Schéma exact généré par <code>DatabaseInitializer</code> pour <code>omicron</code> (référence)</summary>
+
+```sql
+CREATE TABLE IF NOT EXISTS omicron (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    joueur_id VARCHAR(100) NOT NULL,
+    nom_joueur VARCHAR(100),
+    personnage VARCHAR(100),
+    type_capacite ENUM('LEADER','UNIQUE','SPECIALE','SPECIALE_1','SPECIALE_2'),
+    actif BOOLEAN,
+    date_maj DATETIME DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY uk_omicron (joueur_id, personnage, type_capacite)
+);
+```
+
+</details>
+
+</details>
+
+---
+
+## 📎 Référence technique
+
+### 🧪 Tester l'API avec Postman
+
+#### 1️⃣ Requêtes `guild`
 
 | | |
 |---|---|
@@ -230,7 +551,7 @@ Fin du programme. À bientôt !
 | **Header** | `Content-Type: application/json` |
 | **Body** | `{ "payload": { "guildId": "TON_GUILD_ID" } }` |
 
-### 2️⃣ Requêtes `player`
+#### 2️⃣ Requêtes `player`
 
 | | |
 |---|---|
@@ -319,302 +640,7 @@ System.out.println("Pseudo du joueur : " + pseudo);
 
 </details>
 
----
-
-
-## 🚀 Batch Omicron & Export CSV
-
-Le batch Omicron permet d'automatiser la récupération des Omicrons de l'ensemble des joueurs suivis.
-
-Le traitement réalise :
-
-1. Connexion à l'API locale SWGOH Comlink
-2. Récupération des joueurs de la guilde
-3. Analyse des capacités Omicron disponibles
-4. Enregistrement dans la base MySQL
-5. Génération d'un fichier CSV exploitable
-
-### Architecture du batch
-
-Le lancement est centralisé dans :
-lancement/
-└── LancementBatchOmicron.java
-
-Chaque traitement Omicron est encapsulé dans un `BatchStep` :
-BatchStep
-├── Boss Nass
-├── Sabine
-├── Syndulla
-├── Great Mothers
-├── Hera
-├── Wampa
-└── ...
-
-Cette approche permet :
-- d'ajouter facilement de nouveaux personnages;
-- d'afficher la progression du batch;
-- de gérer silencieusement les logs internes.
-
-Exemple d'exécution :
-
-```
-================================
-Batch Omicron
-
-Connexion à Comlink...
-Obtention des omicrons...
-
-[1/25] Boss Nass...
-[1/25] Boss Nass terminé.
-
-[2/25] Sabine...
-[2/25] Sabine terminé.
-
-Export du CSV...
-
-================================
-Batch terminé !
-Le fichier Omicrons.csv a été créé.
-```
-
-## 📄 Export CSV
-
-Après exécution du batch, un fichier est généré : "Omicrons.csv"
-
-Le fichier est compatible avec :
-
-- Microsoft Excel
-- LibreOffice Calc
-- Google Sheets
-
-Exemple de données exportées :
-
-| Joueur | Personnage | Type Omicron | Actif |
-|---|---|---|---|
-| Joueur1 | Boss Nass | Leader | Oui |
-| Joueur2 | Hera | Unique | Oui |
-
-
-## 🗄️ Ajout de suivi pour joueurs
-
-- Récupération des joueurs d'une guilde via l'API Comlink
-- Stockage dans une **BDD MySQL** locale
-- Récupération du roster pour chaque joueur : nom (`base_id`), étoiles (`currentRarity`), niveau (`currentLevel`), gear (`currentTier`), relique (`relic`)
-- **Historisation** : chaque exécution ajoute un `date_maj` pour suivre la progression
-- Filtrage et affichage ciblé par joueur / personnage
-
-## 🐳 Base de données MySQL avec Docker
-
-Afin de rendre le projet entièrement portable, la base de données MySQL est exécutée dans un conteneur Docker accompagné de phpMyAdmin.
-
-### Prérequis
-
-- Docker Desktop installé
-- Docker Engine démarré
-
-### docker-compose.yml
-
-```yaml
-services:
-  mysql:
-    image: mysql:8.4
-    container_name: swgoh_mysql
-    restart: unless-stopped
-
-    environment:
-      MYSQL_ROOT_PASSWORD: root
-      MYSQL_DATABASE: swgoh
-      MYSQL_USER: swgoh
-      MYSQL_PASSWORD: swgoh
-
-    ports:
-      - "3333:3306"
-
-    volumes:
-      - mysql_data:/var/lib/mysql
-
-  phpmyadmin:
-    image: phpmyadmin:latest
-    container_name: swgoh_phpmyadmin
-    restart: unless-stopped
-
-    depends_on:
-      - mysql
-
-    environment:
-      PMA_HOST: mysql
-      PMA_PORT: 3306
-
-    ports:
-      - "8080:80"
-
-volumes:
-  mysql_data:
-```
-
-### Premier démarrage
-
-Depuis le dossier contenant le fichier `docker-compose.yml` :
-
-```bash
-docker compose up -d
-```
-
-Vérifier que les conteneurs sont bien démarrés :
-
-```bash
-docker ps
-```
-
-Vous devez obtenir au minimum :
-
-```
-swgoh_mysql
-swgoh_phpmyadmin
-```
-
-### Accès à phpMyAdmin
-
-Ouvrir :
-
-```
-http://localhost:8080
-```
-
-Connexion :
-
-| Champ | Valeur |
-|-------|--------|
-| Serveur | mysql |
-| Utilisateur | root |
-| Mot de passe | root |
-
-ou
-
-| Champ | Valeur |
-|-------|--------|
-| Serveur | mysql |
-| Utilisateur | swgoh |
-| Mot de passe | swgoh |
-
-### Connexion depuis Java
-
-```
-jdbc:mysql://localhost:3333/swgoh
-```
-
-Utilisateur :
-
-```
-swgoh
-```
-
-Mot de passe :
-
-```
-swgoh
-```
-
-### Commandes Docker utiles
-
-```bash
-docker compose up -d          # démarrer
-docker compose stop           # arrêter
-docker compose start          # redémarrer
-docker compose down           # supprimer les conteneurs
-docker compose down -v        # supprimer également les données
-docker logs swgoh_mysql       # consulter les logs MySQL
-docker ps                     # voir les conteneurs actifs
-```
-
-> 💡 Les données sont conservées dans un volume Docker (`mysql_data`). Elles persistent même après un redémarrage du PC ou un `docker compose down`.
-
-### Structure de la BDD
-
-**Table `joueur`**
-
-| Colonne | Type | Description |
-|---|---|---|
-| `id` | INT | Identifiant auto-increment |
-| `pseudo` | VARCHAR(50) | Nom du joueur |
-
-**Table `personnage`**
-
-| Colonne | Type | Description |
-|---|---|---|
-| `id` | INT | Identifiant auto-increment |
-| `joueur_id` | INT | Référence vers `joueur.id` |
-| `nom` | VARCHAR(100) | Nom complet (`definitionId`) |
-| `base_id` | VARCHAR(100) | ID du personnage (`DISGUISEDCLONETROOPER`, etc.) |
-| `etoiles` | INT | Nombre d'étoiles |
-| `niveau` | INT | Niveau du personnage |
-| `gear` | INT | Gear Tier |
-| `relic` | INT | Niveau de relique si Gear 13 |
-| `date_maj` | DATETIME | Timestamp de l'insertion |
-
-> 🔧 MySQL doit être installé et accessible (ex. local sur le port `3333`). Créer une base `swgoh` avec les tables `joueur` et `personnage` ci-dessus.
-
-<details>
-<summary>▶️ Création des tables</summary>
-
-```sql
--- Création de la table joueur
-CREATE TABLE joueur (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    player_id VARCHAR(50) UNIQUE NOT NULL,
-    nom VARCHAR(100) NOT NULL,
-    ally_code VARCHAR(20),
-    guilde VARCHAR(100)
-);
-```
-
-```sql
--- Création de la table omicron
-CREATE TABLE omicron (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    joueur_id VARCHAR(100),
-    personnage VARCHAR(100),
-    omicron VARCHAR(100),
-    actif BOOLEAN,
-    date_maj DATETIME DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (joueur_id) REFERENCES joueur(id)
-);
-```
-OU (A mettre à jour)
-
-```sql
---CREATE TABLE omicron (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    joueur_id VARCHAR(100),
-    nom_joueur VARCHAR(100),
-    personnage VARCHAR(100),
-    type_capacite VARCHAR(100),
-    actif BOOLEAN,
-    date_maj DATETIME DEFAULT CURRENT_TIMESTAMP
-);
-```
-
-```sql
--- Création de la table personnage
-CREATE TABLE personnage (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    joueur_id INT NOT NULL,
-    base_id VARCHAR(100) NOT NULL,   -- ex : DISGUISEDCLONETROOPER
-    etoiles INT NOT NULL,            -- currentRarity
-    niveau INT NOT NULL,             -- currentLevel
-    gear INT NOT NULL,               -- currentTier
-    nom VARCHAR(100) NOT NULL,
-    relic INT DEFAULT 0,             -- relic.currentTier si gear = 13
-    date_capture DATETIME DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (joueur_id) REFERENCES joueur(id)
-);
-```
-
-</details>
-
----
-
-## 📚 Quelques requêtes SQL
+### 📚 Quelques requêtes SQL
 
 <details>
 <summary>▶️ Voir toutes les requêtes utiles</summary>

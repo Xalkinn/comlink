@@ -16,7 +16,7 @@ public class DatabaseInitializer {
                 joueur_id VARCHAR(100) NOT NULL,
                 nom_joueur VARCHAR(100),
                 personnage VARCHAR(100),
-                type_capacite ENUM('LEADER','UNIQUE','SPECIAL'),
+                type_capacite ENUM('LEADER','UNIQUE','SPECIALE','SPECIALE_1','SPECIALE_2'),
                 actif BOOLEAN,
                 date_maj DATETIME DEFAULT CURRENT_TIMESTAMP,
                 UNIQUE KEY uk_omicron (joueur_id, personnage, type_capacite)
