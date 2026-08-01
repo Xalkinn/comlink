@@ -34,8 +34,12 @@ import utils.ConsoleUtils;
 import utils.DatabaseInitializer;
 
 public class LancementBatchOmicron {
+	
+	public static void main(String[] args) {
+        new LancementBatchOmicron().executer();
+    }
 
-    public static void main(String[] args) {
+    public void executer() {
 
         System.out.println("================================");
         System.out.println("        Batch Omicron");
@@ -53,79 +57,79 @@ public class LancementBatchOmicron {
         List<BatchStep> omicrons = List.of(
 
             new BatchStep("Boss Nass",
-                    () -> AbilitiesBossNass.main(args)),
+                    () -> AbilitiesBossNass.main(null)),
 
             new BatchStep("Sabine",
-                    () -> AbilitiesSabine.main(args)),
+                    () -> AbilitiesSabine.main(null)),
 
             new BatchStep("Syndulla",
-                    () -> AbilitiesSyndulla.main(args)),
+                    () -> AbilitiesSyndulla.main(null)),
 
             new BatchStep("Fulcrum",
-                    () -> AbilitiesFulcrum.main(args)),
+                    () -> AbilitiesFulcrum.main(null)),
 
             new BatchStep("Cal Kestis",
-                    () -> AbilitiesCalKestis.main(args)),
+                    () -> AbilitiesCalKestis.main(null)),
 
             new BatchStep("Master Qui-Gon",
-                    () -> AbilitiesMasterQuiGon.main(args)),
+                    () -> AbilitiesMasterQuiGon.main(null)),
 
             new BatchStep("Kelleran Beq",
-                    () -> AbilitiesKelleranBeq.main(args)),
+                    () -> AbilitiesKelleranBeq.main(null)),
 
             new BatchStep("Mara Jade",
-                    () -> AbilitiesMaraJade.main(args)),
+                    () -> AbilitiesMaraJade.main(null)),
 
             new BatchStep("Juhani",
-                    () -> AbilitiesJuhani.main(args)),
+                    () -> AbilitiesJuhani.main(null)),
 
             new BatchStep("Droideka",
-                    () -> AbilitiesDroideka.main(args)),
+                    () -> AbilitiesDroideka.main(null)),
 
             new BatchStep("Grande Matriarches",
-                    () -> AbilitiesGreatMothers.main(args)),
+                    () -> AbilitiesGreatMothers.main(null)),
 
             new BatchStep("Trench",
-                    () -> AbilitiesTrench.main(args)),
+                    () -> AbilitiesTrench.main(null)),
 
             new BatchStep("Grand Inquisiteur",
-                    () -> AbilitiesGrandInquisitor.main(args)),
+                    () -> AbilitiesGrandInquisitor.main(null)),
 
             new BatchStep("Mace",
-                    () -> AbilitiesMace.main(args)),
+                    () -> AbilitiesMace.main(null)),
 
             new BatchStep("Hera",
-                    () -> AbilitiesHera.main(args)),
+                    () -> AbilitiesHera.main(null)),
 
             new BatchStep("Shin",
-                    () -> AbilitiesShin.main(args)),
+                    () -> AbilitiesShin.main(null)),
 
             new BatchStep("DCT",
-                    () -> AbilitiesDCT.main(args)),
+                    () -> AbilitiesDCT.main(null)),
 
             new BatchStep("DTMG",
-                    () -> AbilitiesDTMG.main(args)),
+                    () -> AbilitiesDTMG.main(null)),
 
             new BatchStep("Brutus",
-                    () -> AbilitiesBrutus.main(args)),
+                    () -> AbilitiesBrutus.main(null)),
 
             new BatchStep("Embo",
-                    () -> AbilitiesEmbo.main(args)),
+                    () -> AbilitiesEmbo.main(null)),
 
             new BatchStep("SM-33",
-                    () -> AbilitiesSM33.main(args)),
+                    () -> AbilitiesSM33.main(null)),
 
             new BatchStep("Spider Maul",
-                    () -> AbilitiesSpiderMaul.main(args)),
+                    () -> AbilitiesSpiderMaul.main(null)),
 
             new BatchStep("Kix",
-                    () -> AbilitiesKix.main(args)),
+                    () -> AbilitiesKix.main(null)),
 
             new BatchStep("Ithano",
-                    () -> AbilitiesIthano.main(args)),
+                    () -> AbilitiesIthano.main(null)),
 
             new BatchStep("Wampa",
-                    () -> AbilitiesWampa.main(args))
+                    () -> AbilitiesWampa.main(null))
         );
 
 
