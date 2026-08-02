@@ -15,7 +15,7 @@ public class DatabaseManager {
 
     // URL JDBC complète
     private static final String URL = String.format(
-        "jdbc:mysql://%s:%d/%s?serverTimezone=UTC&useSSL=false&allowPublicKeyRetrieval=true",
+    	"jdbc:mysql://%s:%d/%s?serverTimezone=Europe/Paris&useSSL=false&allowPublicKeyRetrieval=true",
         HOST, PORT, DATABASE
     );
 
