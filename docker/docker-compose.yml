@@ -10,7 +10,9 @@ services:
 
     ports:
       - "3333:3306"
-
+	  
+    command: --default-time-zone='Europe/Paris'
+	
     volumes:
       - mysql_data:/var/lib/mysql
 
