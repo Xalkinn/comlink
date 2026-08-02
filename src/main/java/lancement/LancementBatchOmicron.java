@@ -164,14 +164,14 @@ public class LancementBatchOmicron {
         System.out.println(" Le fichier Omicrons.csv a été créé.");
         System.out.println("================================");
 
-
-        System.out.println();
-        System.out.println("Appuyez sur Entrée pour fermer...");
-
-        try {
-            System.in.read();
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+// Mise en commentaire pour éviter que le programme ne se bloque à la fin du batch
+//        System.out.println();
+//        System.out.println("Appuyez sur Entrée pour fermer...");
+//
+//        try {
+//            System.in.read();
+//        } catch (Exception e) {
+//            e.printStackTrace();
+//        }
     }
 }
