@@ -5,11 +5,18 @@ import java.sql.PreparedStatement;
 import java.sql.SQLException;
 
 public class PersonnageDAO {
-	public void insertPersonnage(int joueurId, String baseId, String nom, int niveau, int gear, int relic, int stars, int puissance) throws SQLException {
-	    String sql = "INSERT INTO personnage (joueur_id, base_id, nom, niveau, gear, relic, stars, puissance) " +
-	                 "VALUES (?, ?, ?, ?, ?, ?, ?, ?) " +
-	                 "ON DUPLICATE KEY UPDATE niveau=VALUES(niveau), gear=VALUES(gear), relic=VALUES(relic), stars=VALUES(stars), puissance=VALUES(puissance)";
-
+	public void insertPersonnage(
+			int extractionId,
+			int joueurId, 
+			String baseId, 
+			String nom, 
+			int niveau, 
+			int gear, 
+			int relic, 
+			int stars, 
+			int puissance) throws SQLException {
+	    String sql = "INSERT INTO personnage (extraction_id, joueur_id, base_id, nom, niveau, gear, relic, stars, puissance) " +
+	                 "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) ";
 	    try (Connection conn = DatabaseManager.getConnection();
 	         PreparedStatement stmt = conn.prepareStatement(sql)) {
 
