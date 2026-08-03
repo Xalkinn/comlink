@@ -531,6 +531,7 @@ Nombre de personnages trouvés : 400
 | Colonne | Type | Description |
 |---|---|---|
 | `id` | INT | Identifiant auto-increment |
+| `extraction_id` | INT | Référence vers `extraction.id` |
 | `joueur_id` | INT | Référence vers `joueur.id` |
 | `nom` | VARCHAR(100) | Nom complet (`definitionId`) |
 | `base_id` | VARCHAR(100) | ID du personnage (`DISGUISEDCLONETROOPER`, etc.) |
