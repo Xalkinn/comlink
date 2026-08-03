@@ -4,7 +4,10 @@
 
 **Outil Java de suivi de guilde et de joueurs Star Wars: Galaxy of Heroes**
 via l'API locale [swgoh-comlink](https://github.com/swgoh-utils/swgoh-comlink)
-
+![Status](https://img.shields.io/badge/Status-Active-success)
+![Java](https://img.shields.io/badge/Java-21-orange)
+![MySQL](https://img.shields.io/badge/MySQL-Docker-blue)
+![SWGOH](https://img.shields.io/badge/SWGOH-Comlink-purple)
 </div>
 
 ---
@@ -16,7 +19,9 @@ via l'API locale [swgoh-comlink](https://github.com/swgoh-utils/swgoh-comlink)
 | 🧬 | Vérifie les **omicrons** de personnages clés (Boss Nass, Great Mothers…) |
 | 📊 | Génère un export **CSV des Omicrons détectés** compatible Excel / LibreOffice |
 | 💎 | Calcule le **matériel de relique** requis (R0 → R9), multi-personnages |
-| 🗃️ | **Historise** la progression des joueurs en base MySQL |
+| 🗃️ | **Historise** la progression des joueurs, rosters et omicrons en base MySQL |
+| 📸 | Effectue des **captures complètes de roster** avec suivi des extractions |
+| 🔄 | Met à jour automatiquement les x membres d'une guilde via Comlink |
 | 🏗️ | Architecture DAO pour la gestion des données |
 | ⚡ | Traitements **parallélisés** sur l'ensemble de la guilde |
 
@@ -228,7 +233,7 @@ src/main/java/
 | `ComptageOmicrons.java` | Vérifie les omicrons — liste obligatoire |
 | `ComptageOmicronListe2.java` | Vérifie les omicrons — liste secondaire |
 | `ListeMembresGuilde.java` | Affiche les membres d'une guilde + `playerId` |
-| `UpdateAllRosters.java` | Met à jour les rosters de tous les joueurs suivis |
+| `UpdateAllRosters.java` | Lance une extraction complète des rosters de tous les joueurs suivis |
 | `LancementBatchOmicron.java` | Lance le batch complet de vérification des omicrons + export CSV |
 
 ### 🧬 Package `personnageOmicron`
@@ -244,6 +249,7 @@ Une classe par personnage suivi (`AbilitiesBossNass`, `AbilitiesCalKestis`, `Abi
 | `JoueursGuilde.java` | Récupère les `playerId` des membres |
 | `PseudosGuilde.java` | Associe pseudos ↔ `playerId` |
 | `Omicron.java` | Modèle représentant le résultat d'une vérification d'omicron |
+| `RosterImporter.java` | Import du roster joueur vers MySQL avec rattachement à une extraction |
 
 ### 🗄️ Package `dao`
 
@@ -255,6 +261,7 @@ La couche DAO sépare la logique métier de l'accès aux données.
 | `JoueurDAO` | Gestion des joueurs |
 | `PersonnageDAO` | Gestion des personnages |
 | `OmicronDAO` | Gestion des Omicrons (insertion/upsert, suppression, lecture par joueur ou globale) |
+| `ExtractionDAO` | Gestion des campagnes d'extraction (début, fin, historique) |
 
 ### 🛠️ Package `utils`
 
@@ -438,11 +445,74 @@ Compatible avec Microsoft Excel, LibreOffice Calc et Google Sheets.
 
 ## 🗄️ Suivi des joueurs & Omicrons
 
-- Récupération des joueurs d'une guilde via l'API Comlink
-- Stockage dans une **BDD MySQL** locale
-- Récupération du roster pour chaque joueur : nom (`base_id`), étoiles (`currentRarity`), niveau (`currentLevel`), gear (`currentTier`), relique (`relic`)
-- **Historisation** : chaque exécution ajoute un `date_maj` pour suivre la progression
-- Filtrage et affichage ciblé par joueur / personnage
+## 🗄️ Suivi des joueurs, rosters & Omicrons
+
+Le projet permet maintenant de réaliser des **captures complètes de progression** des joueurs.
+
+Une extraction correspond à un instant donné :
+
+1. Création d'une extraction
+2. Récupération de la liste des joueurs suivis
+3. Appel Comlink `/player` pour chaque joueur
+4. Import complet du roster
+5. Association de chaque personnage à cette extraction
+6. Fermeture de l'extraction
+
+Cela permet de comparer l'évolution des joueurs dans le temps :
+- montée en relique
+- évolution gear
+- nouveaux personnages
+- progression vers des objectifs de guilde
+
+
+### 🚀 Classe `UpdateAllRosters`
+
+Point d'entrée pour effectuer une capture complète :
+
+```text
+lancement/
+└── UpdateAllRosters.java
+Création extraction
+        |
+        v
+Récupération joueurs MySQL
+        |
+        v
+Pour chaque joueur :
+        |
+        +--> Appel Comlink /player
+        |
+        +--> Analyse rosterUnit
+        |
+        +--> Insertion personnage
+                |
+                +--> extraction_id
+                +--> joueur_id
+                +--> stats personnage
+        |
+        v
+Fin extraction
+```
+Exemple dans la console :
+
+```🚀 Extraction démarrée : 16
+
+Nombre de joueurs à traiter : 50
+
+Traitement joueur 1/50 :
+4LzDsp2vTnq3SAU1ME3pEA
+
+Roster reçu : true
+Nombre de personnages trouvés : 400
+
+✅ Joueur 1 : 400 personnages insérés
+
+...
+
+✅ Extraction terminée
+```
+
+
 
 ### Structure de la BDD
 
@@ -506,15 +576,25 @@ CREATE TABLE joueur (
 -- Table personnage
 CREATE TABLE personnage (
     id INT AUTO_INCREMENT PRIMARY KEY,
+
+    extraction_id INT NOT NULL,
     joueur_id INT NOT NULL,
-    base_id VARCHAR(100) NOT NULL,   -- ex : DISGUISEDCLONETROOPER
-    etoiles INT NOT NULL,            -- currentRarity
-    niveau INT NOT NULL,             -- currentLevel
-    gear INT NOT NULL,               -- currentTier
+
+    base_id VARCHAR(100) NOT NULL,
     nom VARCHAR(100) NOT NULL,
-    relic INT DEFAULT 0,             -- relic.currentTier si gear = 13
+
+    etoiles INT NOT NULL,
+    niveau INT NOT NULL,
+    gear INT NOT NULL,
+    relic INT DEFAULT 0,
+
     date_capture DATETIME DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (joueur_id) REFERENCES joueur(id)
+
+    FOREIGN KEY (joueur_id)
+        REFERENCES joueur(id),
+
+    FOREIGN KEY (extraction_id)
+        REFERENCES extraction(id)
 );
 ```
 
@@ -531,6 +611,13 @@ CREATE TABLE IF NOT EXISTS omicron (
     actif BOOLEAN,
     date_maj DATETIME DEFAULT CURRENT_TIMESTAMP,
     UNIQUE KEY uk_omicron (joueur_id, personnage, type_capacite)
+);
+```
+```sql
+CREATE TABLE extraction (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    date_debut DATETIME DEFAULT CURRENT_TIMESTAMP,
+    date_fin DATETIME NULL
 );
 ```
 
