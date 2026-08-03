@@ -14,10 +14,19 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class UpdateAllRosters {
+	
+	public static void lancer() throws Exception {
 
-    public static void main(String[] args) {
-        ExtractionDAO extractionDAO = new ExtractionDAO();
-        try {
+	    ExtractionDAO extractionDAO = new ExtractionDAO();
+
+	    int extractionIdProcess = extractionDAO.startExtraction();
+
+	    System.out.println(
+	        "🚀 Extraction roster démarrée : "
+	        + extractionIdProcess
+	    );
+
+	    try {
             // Création de l'extraction
             int extractionId = extractionDAO.startExtraction();
             System.out.println("🚀 Extraction démarrée : " + extractionId);
@@ -74,5 +83,17 @@ public class UpdateAllRosters {
         } catch (Exception e) {
             e.printStackTrace();
         }
+
+	    extractionDAO.finishExtraction(extractionIdProcess);
+	}
+
+    public static void main(String[] args) {
+    	try {
+            lancer();
+
+        } catch(Exception e) {
+            e.printStackTrace();
+        }
+        
     }
 }
