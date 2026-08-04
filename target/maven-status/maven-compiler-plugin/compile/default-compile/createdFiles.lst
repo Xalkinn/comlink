@@ -9,6 +9,7 @@ lancement\LancementBatchOmicron.class
 swgoh\comlink\ComlinkGuilde.class
 personnageOmicron\AbilitiesSabine.class
 personnageOmicron\AbilitiesEmbo.class
+dao\ExtractionDAO.class
 personnageOmicron\AbilitiesHera.class
 utils\DatabaseInitializer.class
 lancement\ComptageOmicrons.class
