@@ -7,12 +7,13 @@ services:
     environment:
       MYSQL_ROOT_PASSWORD: root
       MYSQL_DATABASE: swgoh
+      TZ: Europe/Paris
 
     ports:
       - "3333:3306"
-	  
+
     command: --default-time-zone='Europe/Paris'
-	
+
     volumes:
       - mysql_data:/var/lib/mysql
 
@@ -33,3 +34,5 @@ services:
 
 volumes:
   mysql_data:
+    external: true
+    name: swgohcomlink_mysql_data
