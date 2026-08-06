@@ -45,8 +45,9 @@ public class JoueursGuilde {
             for (int i = 0; i < membres.length(); i++) {
                 JSONObject membre = membres.getJSONObject(i);
                 if (membre.has("playerId")) {
-                    String playerId = membre.getString("playerId");
-                    System.out.println(playerId);
+                	String playerId = membre.getString("playerId");
+                	long characterGp = membre.getLong("characterGalacticPower");
+                	System.out.println(playerId + " -> " + characterGp);
                 }
             }
 

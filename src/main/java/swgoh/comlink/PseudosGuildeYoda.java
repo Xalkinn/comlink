@@ -65,11 +65,12 @@ public class PseudosGuildeYoda {
                         String playerIdComlink = jsonPlayer.getString("playerId");
                         String allyCode = jsonPlayer.optString("allyCode", null);
                         String guildName = jsonPlayer.optString("guildName", null);
-                        
+                        //System.out.println(membre.toString(2));
+                        long pgPerso = Long.parseLong(membre.getString("characterGalacticPower"));
                         JoueurDAO listeJoueur = new JoueurDAO();
-                        listeJoueur.insertJoueur(playerIdComlink, allyCode, pseudo, guildName);
+                        listeJoueur.insertJoueur(playerIdComlink, allyCode, pseudo, guildName, pgPerso);
                         
-                        System.out.println("- " + pseudo + " (id: " + playerId + ")");
+                        System.out.println("- " + pseudo + " (id: " + playerId + ") => PG : " + pgPerso);
                     }
                 }
             }

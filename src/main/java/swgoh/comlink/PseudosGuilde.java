@@ -11,18 +11,22 @@ import dao.JoueurDAO;
 
 public class PseudosGuilde {
     public static void main(String[] args) {
-        String idGuilde = "PzZXMmXISCG8tP9Blinblw"; // ⚡ Remplace par ton vrai guildId
+        String idGuilde = "PzZXMmXISCG8tP9Blinblw"; // iD de la guilde => Ici les baguettes enflamees
         String urlGuild = "http://localhost:3000/guild";
         String urlPlayer = "http://localhost:3000/player";
 
         try {
             HttpClient client = HttpClient.newHttpClient();
+            JoueurDAO listeJoueur = new JoueurDAO();
+            listeJoueur.resetJoueursGuilde();
 
             // Étape 1 : récupérer les membres de la guilde
             JSONObject payloadGuild = new JSONObject();
             payloadGuild.put("guildId", idGuilde);
+            payloadGuild.put("includeRecentGuildActivityInfo", true);
 
             JSONObject bodyGuild = new JSONObject();
+            bodyGuild.put("payload", payloadGuild);
             bodyGuild.put("payload", payloadGuild);
 
             HttpRequest requeteGuild = HttpRequest.newBuilder()
@@ -65,11 +69,11 @@ public class PseudosGuilde {
                         String playerIdComlink = jsonPlayer.getString("playerId");
                         String allyCode = jsonPlayer.optString("allyCode", null);
                         String guildName = jsonPlayer.optString("guildName", null);
+                        //System.out.println(membre.toString(2));
+                        long pgPerso = Long.parseLong(membre.getString("characterGalacticPower"));
+                        listeJoueur.insertJoueur(playerIdComlink, allyCode, pseudo, guildName, pgPerso);
                         
-                        JoueurDAO listeJoueur = new JoueurDAO();
-                        listeJoueur.insertJoueur(playerIdComlink, allyCode, pseudo, guildName);
-                        
-                        System.out.println("- " + pseudo + " (id: " + playerId + ")");
+                        System.out.println("- " + pseudo + " (id: " + playerId + ") => PG : " + pgPerso);
                     }
                 }
             }

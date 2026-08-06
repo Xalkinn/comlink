@@ -26,7 +26,7 @@ public class DatabaseManager {
      */
     public static Connection getConnection() throws SQLException {
         try {
-            System.out.println("Connexion vers : " + URL);
+            //System.out.println("Connexion vers : " + URL);
             // Charger le driver MySQL (optionnel pour JDBC 4+)
             Class.forName("com.mysql.cj.jdbc.Driver");
         } catch (ClassNotFoundException e) {
