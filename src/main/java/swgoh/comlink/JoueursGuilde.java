@@ -1,5 +1,7 @@
 package swgoh.comlink;
 
+
+import utils.ComlinkConfig;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -9,8 +11,8 @@ import org.json.JSONObject;
 
 public class JoueursGuilde {
     public static void main(String[] args) {
-        String idGuilde = "PzZXMmXISCG8tP9Blinblw"; // Remplacer par l'ID de ta guilde
-        String url = "http://localhost:3000/guild";
+        String idGuilde = ComlinkConfig.getGuildId();
+        String url = ComlinkConfig.endpoint("/guild");
 
         try {
             // Construire le corps de la requête

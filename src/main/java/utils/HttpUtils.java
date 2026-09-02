@@ -1,5 +1,6 @@
 package utils;
 
+
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -14,7 +15,7 @@ public class HttpUtils {
     /**
      * Appelle l’API Comlink et retourne la réponse JSON
      *
-     * @param url    endpoint (ex: "http://localhost:3000/player")
+     * @param url    endpoint (ex: ComlinkConfig.endpoint("/player"))
      * @param body   payload JSON
      * @return JSONObject réponse de Comlink
      */

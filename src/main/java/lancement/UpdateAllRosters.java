@@ -1,5 +1,7 @@
 package lancement;
 
+
+import utils.ComlinkConfig;
 import dao.DatabaseManager;
 import dao.ExtractionDAO;
 import swgoh.comlink.RosterImporter;
@@ -61,7 +63,7 @@ public class UpdateAllRosters {
                 JSONObject bodyPlayer = new JSONObject();
                 bodyPlayer.put("payload", payloadPlayer);
 
-                String urlPlayer = "http://localhost:3000/player";
+                String urlPlayer = ComlinkConfig.endpoint("/player");
 
                 JSONObject jsonPlayer =
                         HttpUtils.callComlink(urlPlayer, bodyPlayer);

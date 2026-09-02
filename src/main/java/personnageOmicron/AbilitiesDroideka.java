@@ -1,5 +1,7 @@
 package personnageOmicron;
 
+
+import utils.ComlinkConfig;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -17,9 +19,9 @@ import swgoh.comlink.Omicron;
 
 public class AbilitiesDroideka {
 	public static void main(String[] args) {
-        String idGuilde = "PzZXMmXISCG8tP9Blinblw"; // ⚡ Remplacer par ton vrai guildId
-        String urlGuild = "http://localhost:3000/guild";
-        String urlPlayer = "http://localhost:3000/player";
+        String idGuilde = ComlinkConfig.getGuildId();
+        String urlGuild = ComlinkConfig.endpoint("/guild");
+        String urlPlayer = ComlinkConfig.endpoint("/player");
 
         try {
             HttpClient client = HttpClient.newHttpClient();
@@ -76,7 +78,8 @@ public class AbilitiesDroideka {
 
                         for (int j = 0; j < roster.length(); j++) {
                             JSONObject unit = roster.getJSONObject(j);
-                            if (unit.optString("definitionId", "").contains("DROIDEKA")) {
+                            String definitionId = unit.optString("definitionId", "");
+                            if (definitionId.contains("DROIDEKA")) {
                                 JSONArray skills = unit.optJSONArray("skill");
                                 if (skills == null) return;
 
@@ -92,7 +95,7 @@ public class AbilitiesDroideka {
                                         Omicron resultat = new Omicron(
                                         		playerId,
                                         		pseudo,
-                                        		"DROIDEKA",
+                                        		definitionId.split(":")[0],
                                         		typeCapacite,
                                         		tier == 7);
                                         dao.insert(resultat);

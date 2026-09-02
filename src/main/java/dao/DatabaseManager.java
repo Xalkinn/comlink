@@ -4,50 +4,44 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 
+import utils.ConfigUtils;
+
+/**
+ * Connexion MySQL sans identifiants codés en dur.
+ */
 public class DatabaseManager {
 
-    // Remplace par tes infos OVH
-    private static final String HOST = "127.0.0.1"; // Nom d’hôte exact fourni par OVH
-    private static final int PORT = 3333;                        // Port MySQL (par défaut 3306)
-    private static final String DATABASE = "swgoh";      // Nom de ta base
-    private static final String USER = "root";               // Identifiant MySQL
-    private static final String PASSWORD = "root";   // Mot de passe MySQL
-
-    // URL JDBC complète
-    private static final String URL = String.format(
-    	"jdbc:mysql://%s:%d/%s?serverTimezone=Europe/Paris&useSSL=false&allowPublicKeyRetrieval=true",
-        HOST, PORT, DATABASE
-    );
-
-    /**
-     * Retourne une connexion MySQL à la base OVH.
-     * @return Connection active
-     * @throws SQLException si problème de connexion
-     */
-    public static Connection getConnection() throws SQLException {
-        try {
-            //System.out.println("Connexion vers : " + URL);
-            // Charger le driver MySQL (optionnel pour JDBC 4+)
-            Class.forName("com.mysql.cj.jdbc.Driver");
-        } catch (ClassNotFoundException e) {
-            System.err.println("Driver MySQL non trouvé !");
-            e.printStackTrace();
-        }
-
-        // Retourne la connexion
-        return DriverManager.getConnection(URL, USER, PASSWORD);
+    private DatabaseManager() {
     }
 
-    /**
-     * Test rapide de connexion
-     */
+    public static Connection getConnection() throws SQLException {
+        String host = ConfigUtils.get("DB_HOST", "localhost");
+        int port = ConfigUtils.getInt("DB_PORT", 3306);
+        String database = ConfigUtils.get("DB_NAME", "swgoh");
+        String user = ConfigUtils.get("DB_USER", "root");
+        String password = ConfigUtils.get("DB_PASSWORD", "root");
+        String timezone = ConfigUtils.get("APP_TIMEZONE", "Europe/Paris");
+
+        String url = String.format(
+                "jdbc:mysql://%s:%d/%s?serverTimezone=%s&useSSL=false&allowPublicKeyRetrieval=true",
+                host, port, database, timezone);
+
+        try {
+            Class.forName("com.mysql.cj.jdbc.Driver");
+        } catch (ClassNotFoundException e) {
+            throw new SQLException("Driver MySQL non trouvé.", e);
+        }
+
+        return DriverManager.getConnection(url, user, password);
+    }
+
     public static void main(String[] args) {
         try (Connection conn = getConnection()) {
             if (conn != null && !conn.isClosed()) {
-                System.out.println("✅ Connexion réussie !");
+                System.out.println("✅ Connexion MySQL réussie.");
             }
         } catch (SQLException e) {
-            System.err.println("❌ Échec de la connexion !");
+            System.err.println("❌ Échec de la connexion MySQL.");
             e.printStackTrace();
         }
     }

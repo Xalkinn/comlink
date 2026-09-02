@@ -1,5 +1,7 @@
 package swgoh.comlink;
 
+
+import utils.ComlinkConfig;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -11,9 +13,9 @@ import dao.JoueurDAO;
 
 public class PseudosGuildeYoda {
     public static void main(String[] args) {
-        String idGuilde = "r8F1wrr4SXaafHtSsINaYw"; // ⚡ Remplace par ton vrai guildId
-        String urlGuild = "http://localhost:3000/guild";
-        String urlPlayer = "http://localhost:3000/player";
+        String idGuilde = ComlinkConfig.getGuildId();
+        String urlGuild = ComlinkConfig.endpoint("/guild");
+        String urlPlayer = ComlinkConfig.endpoint("/player");
 
         try {
             HttpClient client = HttpClient.newHttpClient();

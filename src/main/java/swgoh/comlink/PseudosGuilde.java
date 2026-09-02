@@ -1,5 +1,7 @@
 package swgoh.comlink;
 
+
+import utils.ComlinkConfig;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -19,9 +21,9 @@ public class PseudosGuilde {
 
     public static void lancerSynchronisation(ProgressionJoueur listener) throws Exception {
 
-        String idGuilde = "PzZXMmXISCG8tP9Blinblw";
-        String urlGuild = "http://localhost:3000/guild";
-        String urlPlayer = "http://localhost:3000/player";
+        String idGuilde = ComlinkConfig.getGuildId();
+        String urlGuild = ComlinkConfig.endpoint("/guild");
+        String urlPlayer = ComlinkConfig.endpoint("/player");
         HttpClient client = HttpClient.newHttpClient();
         JoueurDAO listeJoueur = new JoueurDAO();
         listeJoueur.resetJoueursGuilde();

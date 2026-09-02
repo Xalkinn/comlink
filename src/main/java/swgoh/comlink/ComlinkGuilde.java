@@ -1,4 +1,7 @@
 package swgoh.comlink;
+
+import utils.ComlinkConfig;
+import utils.ConfigUtils;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -10,14 +13,19 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 public class ComlinkGuilde {
 
     // Ally code de la guilde (ou d'un joueur de la guilde)
-    private static final String ALLY_CODE_GUILDE = "599225682";
+    private static final String ALLY_CODE_GUILDE = ConfigUtils.get("SWGOH_ALLY_CODE", "");
 
     public static void main(String[] args) throws Exception {
+        if (ALLY_CODE_GUILDE == null || ALLY_CODE_GUILDE.isBlank()) {
+            throw new IllegalStateException(
+                    "SWGOH_ALLY_CODE est requis pour cet exemple.");
+        }
+
         HttpClient client = HttpClient.newHttpClient();
         ObjectMapper mapper = new ObjectMapper();
 
         // 1️⃣ Construire la requête vers Comlink
-        String url = "http://localhost:3000/guild/" + ALLY_CODE_GUILDE;
+        String url = ComlinkConfig.endpoint("/guild/" + ALLY_CODE_GUILDE);
 
         HttpRequest requete = HttpRequest.newBuilder()
                 .uri(URI.create(url))

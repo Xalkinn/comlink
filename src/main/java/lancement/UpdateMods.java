@@ -1,5 +1,7 @@
 package lancement;
 
+
+import utils.ComlinkConfig;
 import dao.DatabaseManager;
 import org.json.JSONObject;
 import swgoh.comlink.ModsImporter;
@@ -61,7 +63,7 @@ public class UpdateMods {
 	                    JSONObject bodyPlayer = new JSONObject();
 	                    bodyPlayer.put("payload",payloadPlayer);
 	                    
-	                    String urlPlayer = "http://localhost:3000/player";
+	                    String urlPlayer = ComlinkConfig.endpoint("/player");
 	
 	                    JSONObject jsonPlayer = HttpUtils.callComlink(urlPlayer,bodyPlayer);
 	                    

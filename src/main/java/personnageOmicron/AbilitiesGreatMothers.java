@@ -1,5 +1,7 @@
 package personnageOmicron;
 
+
+import utils.ComlinkConfig;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -14,9 +16,9 @@ import swgoh.comlink.Omicron;
 
 public class AbilitiesGreatMothers {
     public static void main(String[] args) {
-        String idGuilde = "PzZXMmXISCG8tP9Blinblw"; // ⚡ Remplacer par ton vrai guildId
-        String urlGuild = "http://localhost:3000/guild";
-        String urlPlayer = "http://localhost:3000/player";
+        String idGuilde = ComlinkConfig.getGuildId();
+        String urlGuild = ComlinkConfig.endpoint("/guild");
+        String urlPlayer = ComlinkConfig.endpoint("/player");
 
         try {
             HttpClient client = HttpClient.newHttpClient();
@@ -73,7 +75,8 @@ public class AbilitiesGreatMothers {
 
                         for (int j = 0; j < roster.length(); j++) {
                             JSONObject unit = roster.getJSONObject(j);
-                            if (unit.optString("definitionId", "").contains("GREATMOTHERS")) {
+                            String definitionId = unit.optString("definitionId", "");
+                            if (definitionId.contains("GREATMOTHERS")) {
                                 JSONArray skills = unit.optJSONArray("skill");
                                 if (skills == null) return;
 
@@ -91,7 +94,7 @@ public class AbilitiesGreatMothers {
                                         Omicron resultat = new Omicron(
                                         		playerId,
                                         		pseudo,
-                                        		"GREATMOTHERS",
+                                        		definitionId.split(":")[0],
                                         		typeCapacite,
                                         		tier == 6);
                                         dao.insert(resultat);
@@ -102,7 +105,7 @@ public class AbilitiesGreatMothers {
                                         Omicron resultat = new Omicron(
                                         		playerId,
                                         		pseudo,
-                                        		"GREATMOTHERS",
+                                        		definitionId.split(":")[0],
                                         		typeCapacite,
                                         		tier == 6);
                                         dao.insert(resultat);

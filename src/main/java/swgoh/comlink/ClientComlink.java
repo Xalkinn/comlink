@@ -1,5 +1,7 @@
 package swgoh.comlink;
 
+
+import utils.ComlinkConfig;
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
@@ -61,8 +63,8 @@ public class ClientComlink {
     }
 
     public static void main(String[] args) {
-        String urlComlink = "http://localhost:3000"; // adresse de ton serveur Comlink local
-        String idGuilde = "PzZXMmXISCG8tP9Blinblw"; // identifiant de la guilde
+        String urlComlink = ComlinkConfig.getBaseUrl(); // adresse de ton serveur Comlink local
+        String idGuilde = ComlinkConfig.getGuildId();
 
         ClientComlink client = new ClientComlink(urlComlink);
         client.afficherMembresGuilde(idGuilde);
