@@ -13,6 +13,43 @@ via l'API locale [swgoh-comlink](https://github.com/swgoh-utils/swgoh-comlink)
 
 ---
 
+## 🔐 Configuration universelle
+
+Les paramètres d'infrastructure et le Guild ID ne sont plus stockés dans les classes Java.
+
+Le client lit désormais :
+
+```text
+DB_HOST
+DB_PORT
+DB_NAME
+DB_USER
+DB_PASSWORD
+COMLINK_URL
+SWGOH_GUILD_ID
+APP_TIMEZONE
+```
+
+dans cet ordre :
+
+```text
+propriété JVM → variable d'environnement → fichier .env → valeur par défaut non sensible
+```
+
+Un exemple est fourni dans :
+
+```text
+.env.example
+```
+
+Lorsque `comlink` est utilisé comme dépendance de **SWGOH Manager**, le Guild ID actif est
+injecté automatiquement par l'application web via la propriété JVM `SWGOH_GUILD_ID`.
+
+Les classes Omicron utilisent également le vrai `baseId` issu de `definitionId` pour
+enregistrer le personnage, plutôt qu'un libellé maison. Cela permet ensuite à SWGOH Manager
+de retrouver proprement les traductions françaises.
+
+
 ## 📌 En un coup d'œil
 
 | | |
@@ -117,7 +154,7 @@ services:
     restart: unless-stopped
 
     environment:
-      MYSQL_ROOT_PASSWORD: root
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
       MYSQL_DATABASE: swgoh
       # Selon l'utilisation mais peu importe
       # MYSQL_USER: swgoh
@@ -172,8 +209,8 @@ swgoh_phpmyadmin
 | Champ | Valeur |
 |-------|--------|
 | Serveur | mysql |
-| Utilisateur | root |
-| Mot de passe | root |
+| Utilisateur | `swgoh` (ou la valeur de `DB_USER`) |
+| Mot de passe | défini dans `.env` |
 
 ou
 
@@ -187,11 +224,11 @@ ou
 
 ```text
 URL          : jdbc:mysql://127.0.0.1:3333/swgoh?serverTimezone=UTC&useSSL=false&allowPublicKeyRetrieval=true
-Utilisateur  : root
-Mot de passe : root
+Utilisateur  : swgoh
+Mot de passe : défini dans .env
 ```
 
-> ⚠️ Le code utilise actuellement le compte `root` du conteneur MySQL (voir `DatabaseManager.java`), pas le compte applicatif `swgoh` créé par le `docker-compose.yml`. Si tu préfères basculer sur `swgoh` / `swgoh` (meilleure pratique — éviter `root` en dur dans le code), il faudra mettre à jour `USER`/`PASSWORD` dans `DatabaseManager.java` en conséquence.
+> Depuis la configuration universelle, `DatabaseManager` lit `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` et `DB_PASSWORD` depuis l'environnement ou le fichier `.env`. Aucun identifiant MySQL n'est stocké dans le code.
 
 <details>
 <summary>▶️ Commandes Docker utiles</summary>
