@@ -92,7 +92,7 @@ public class AbilitiesBossNass {
                                         Omicron resultat = new Omicron(
                                         		playerId,
                                         		pseudo,
-                                        		"BOSS NASS",
+                                        		"BOSSNASS",
                                         		typeCapacite,
                                         		tier == 6);
                                         dao.insert(resultat);

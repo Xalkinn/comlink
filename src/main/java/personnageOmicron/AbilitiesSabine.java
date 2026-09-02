@@ -92,7 +92,7 @@ public class AbilitiesSabine {
                                         Omicron resultat = new Omicron(
                                         		playerId,
                                         		pseudo,
-                                        		"PADAWAN SABINE",
+                                        		"PADAWANSABINE",
                                         		typeCapacite,
                                         		tier == 6);
                                         dao.insert(resultat);

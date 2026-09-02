@@ -93,7 +93,7 @@ public class AbilitiesGrandInquisitor {
                                         Omicron resultat = new Omicron(
                                         		playerId,
                                         		pseudo,
-                                        		"GRAND INQUISITEUR",
+                                        		"GRANDINQUISITOR",
                                         		typeCapacite,
                                         		tier == 6);
                                         dao.insert(resultat);

@@ -92,7 +92,7 @@ public class AbilitiesFulcrum {
                                         Omicron resultat = new Omicron(
                                         		playerId,
                                         		pseudo,
-                                        		"FULCRUM",
+                                        		"FULCRUMAHSOKA",
                                         		typeCapacite,
                                         		tier == 7);
                                         dao.insert(resultat);

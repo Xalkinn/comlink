@@ -91,7 +91,7 @@ public class AbilitiesGreatMothers {
                                         Omicron resultat = new Omicron(
                                         		playerId,
                                         		pseudo,
-                                        		"GRANDES MATRIARCHES",
+                                        		"GREATMOTHERS",
                                         		typeCapacite,
                                         		tier == 6);
                                         dao.insert(resultat);
@@ -102,7 +102,7 @@ public class AbilitiesGreatMothers {
                                         Omicron resultat = new Omicron(
                                         		playerId,
                                         		pseudo,
-                                        		"GRANDES MATRIARCHES",
+                                        		"GREATMOTHERS",
                                         		typeCapacite,
                                         		tier == 6);
                                         dao.insert(resultat);

@@ -92,7 +92,7 @@ public class AbilitiesMaraJade {
                                         Omicron resultat = new Omicron(
                                         		playerId,
                                         		pseudo,
-                                        		"MARA JADE",
+                                        		"MARAJADE",
                                         		typeCapacite,
                                         		tier == 6);
                                         dao.insert(resultat);uniqueTier6 = (tier == 6);

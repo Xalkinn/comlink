@@ -95,7 +95,7 @@ public class AbilitiesShin {
                                         Omicron resultat = new Omicron(
                                         		playerId,
                                         		pseudo,
-                                        		"SHIN HATI",
+                                        		"SHINHATI",
                                         		typeCapacite,
                                         		tier == 6);
                                         dao.insert(resultat);

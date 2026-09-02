@@ -96,7 +96,7 @@ public class AbilitiesSM33 {
                                         Omicron resultat = new Omicron(
                                         		playerId,
                                         		pseudo,
-                                        		"SM-33",
+                                        		"SM33",
                                         		typeCapacite,
                                         		tier == 6);
                                         dao.insert(resultat);
@@ -106,7 +106,7 @@ public class AbilitiesSM33 {
                                         Omicron resultat = new Omicron(
                                         		playerId,
                                         		pseudo,
-                                        		"SM-33",
+                                        		"SM33",
                                         		typeCapacite,
                                         		tier == 6);
                                         dao.insert(resultat);
@@ -117,7 +117,7 @@ public class AbilitiesSM33 {
                                         Omicron resultat = new Omicron(
                                         		playerId,
                                         		pseudo,
-                                        		"SM-33",
+                                        		"SM33",
                                         		typeCapacite,
                                         		tier == 6);
                                         dao.insert(resultat);

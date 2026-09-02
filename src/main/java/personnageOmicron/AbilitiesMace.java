@@ -93,7 +93,7 @@ public class AbilitiesMace {
                                         Omicron resultat = new Omicron(
                                         		playerId,
                                         		pseudo,
-                                        		"MACE WINDU",
+                                        		"MACEWINDU",
                                         		typeCapacite,
                                         		tier == 7);
                                         dao.insert(resultat);

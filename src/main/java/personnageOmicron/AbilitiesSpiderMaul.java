@@ -95,7 +95,7 @@ public class AbilitiesSpiderMaul {
                                         Omicron resultat = new Omicron(
                                         		playerId,
                                         		pseudo,
-                                        		"SPIDER MAUL",
+                                        		"MAULHATEFUELED",
                                         		typeCapacite,
                                         		tier == 6);
                                         dao.insert(resultat);

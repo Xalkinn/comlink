@@ -92,7 +92,7 @@ public class AbilitiesSyndulla {
                                         Omicron resultat = new Omicron(
                                         		playerId,
                                         		pseudo,
-                                        		"GENERAL SYNDULLA",
+                                        		"GENERALSYNDULLA",
                                         		typeCapacite,
                                         		tier == 6);
                                         dao.insert(resultat);

@@ -93,7 +93,7 @@ public class AbilitiesHera {
                                         Omicron resultat = new Omicron(
                                         		playerId,
                                         		pseudo,
-                                        		"HERA SYNDULLA",
+                                        		"HERASYNDULLAS3",
                                         		typeCapacite,
                                         		tier == 7);
                                         dao.insert(resultat);

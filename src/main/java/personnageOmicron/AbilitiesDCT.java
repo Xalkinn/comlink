@@ -95,7 +95,7 @@ public class AbilitiesDCT {
                                         Omicron resultat = new Omicron(
                                         		playerId,
                                         		pseudo,
-                                        		"CLONE TROOPER DEGUISE",
+                                        		"DISGUISEDCLONETROOPER",
                                         		typeCapacite,
                                         		tier == 6);
                                         dao.insert(resultat);

@@ -92,7 +92,7 @@ public class AbilitiesCalKestis {
                                         Omicron resultat = new Omicron(
                                         		playerId,
                                         		pseudo,
-                                        		"CAL KESTIS OG",
+                                        		"CALKESTIS",
                                         		typeCapacite,
                                         		tier == 6);
                                         dao.insert(resultat);

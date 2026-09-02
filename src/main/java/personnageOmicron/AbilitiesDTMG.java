@@ -95,7 +95,7 @@ public class AbilitiesDTMG {
                                         Omicron resultat = new Omicron(
                                         		playerId,
                                         		pseudo,
-                                        		"DTMG",
+                                        		"MOFFGIDEONS3",
                                         		typeCapacite,
                                         		tier == 7);
                                         dao.insert(resultat);
@@ -106,7 +106,7 @@ public class AbilitiesDTMG {
                                         Omicron resultat = new Omicron(
                                         		playerId,
                                         		pseudo,
-                                        		"DTMG",
+                                        		"MOFFGIDEONS3",
                                         		typeCapacite,
                                         		tier == 7);
                                         dao.insert(resultat);
